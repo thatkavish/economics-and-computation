@@ -1,0 +1,575 @@
+% Self-contained pdfLaTeX source. Compile twice with shell escape disabled.
+\documentclass[11pt,letterpaper]{article}
+% Avoid machine-specific PDF identifiers and optional path metadata.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1.03in,bottom=1.00in,
+ headheight=15pt,headsep=18pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor}
+\definecolor{navy}{HTML}{132E44}
+\definecolor{sea}{HTML}{006959}
+\definecolor{grey}{HTML}{43596A}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea]{hyperref}
+\newcommand{\PaperAuthor}{}
+\newcommand{\PaperContact}{}
+\newcommand{\PaperTitle}{Stable Menus of Public Goods: A Polylogarithmic Upper Bound and a Stronger Lower Bound}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={\PaperAuthor},
+ pdfsubject={Matching, public goods and mathematical economics}}
+\makeatletter
+\newcommand{\headtext}{\sffamily\footnotesize\color{grey}Stable menus of public goods}
+\def\ps@paper{\def\@oddhead{\headtext\hfil\textcolor{sea}{\sffamily\footnotesize\rightmark}}\let\@evenhead\@oddhead
+ \def\@oddfoot{\hfil{\sffamily\small\color{grey}\thepage}}\let\@evenfoot\@oddfoot}
+\newcommand{\byline}{\ifx\PaperAuthor\@empty{\small\sffamily\color{grey}Manuscript for review}\else
+ {\large\PaperAuthor}\ifx\PaperContact\@empty\else\quad{\small\sffamily\color{grey}\PaperContact}\fi\fi}
+\makeatother
+\pagestyle{paper}
+\linespread{1.055}\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom
+\newcommand{\parthead}[2]{\par\markright{#2}\noindent
+ {\Large\sffamily\bfseries\color{navy}\textcolor{sea}{#1}\quad #2}\par\medskip\noindent\ignorespaces}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{navy}#1.}\enspace\ignorespaces}
+\newcommand{\stmt}[1]{\par\medskip\noindent\textbf{\color{sea}#1.}\enspace\ignorespaces}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Lean}[1]{{\small\texttt{#1}}}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\finish}{\unskip\nobreak\hfill\(\square\)}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\thispagestyle{plain}
+\noindent{\color{sea}\rule{\linewidth}{1.1pt}}\par
+\vspace{5pt}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{23}{26}\selectfont
+ Stable Menus of Public Goods\par}
+\vspace{3pt}
+\noindent{\sffamily\color{navy}\fontsize{15}{19}\selectfont
+ A Polylogarithmic Upper Bound and a Stronger Lower Bound\par}
+\vspace{10pt}
+\noindent\byline\hfill{\small\sffamily\color{grey}January 2027}\par
+\vspace{9pt}
+\begingroup\small
+\noindent\textbf{\color{sea}Abstract.}
+A planner seeks at least \(t\) users for every public good offered and
+fewer than \(u\) potential users for any single omitted good. With \(g\)
+goods and strict, possibly incomplete rankings, we prove that a threshold
+ratio \((u-1)/(t-1)\) of order \((\log g)^2\) suffices. The proof groups voters
+displaced by closures and periodically reopens a small set of goods. In the
+other direction, a recursive construction with complete rankings forces any
+universal sufficient ratio above \(2.766696778137641396\), improving the
+previous obstruction of \(8/3\). We give explicit finite bounds and formalize
+them in Lean.\par
+\endgroup
+\bigskip
+\parthead{1}{The menu selection problem}
+Consider a town choosing bus routes. A route must attract enough riders to
+stay open. A closed route might attract many riders back if the town
+reopened it. Each closure changes who rides the remaining routes. Can
+the town find a network that survives both tests?
+
+Following Fish, Gonczarowski and Hart \cite[Definitions 2.1--2.4]{FGH},
+let \(G\) be a set of \(g\ge1\) goods. Each voter in a finite electorate \(V\)
+strictly ranks a subset of \(G\). From a menu \(M\subseteq G\) each voter
+chooses their favorite listed good in \(M\), or abstains if none is present.
+For integers \(t\ge2\) and \(u\ge1\), a menu is \emph{\((t,u)\)-stable} if
+every offered good has at least \(t\) users and adding any one omitted good
+would give it fewer than \(u\) users. The empty menu is allowed.
+
+\stmt{Theorem 1 (sufficiency)}
+Let \(K=1+\fl{\log_2(2g)}\). A stable menu exists whenever
+\[
+             u>\fl{2.613\, K^2(t-1)} .
+\]
+A second explicit bound gives the sufficient ratio
+\((1.22775+o(1))(\log_2 g)^2\) as \(g\to\infty\).
+
+\stmt{Theorem 2 (necessity)}
+Suppose a real number \(c\) guarantees a stable menu at every ratio
+\mbox{\((u-1)/(t-1)\ge c\)}, for all \(g,t,u\) and all complete strict profiles. Then
+\[
+ c\ \ge\ \prod_{i=0}^{\infty}\bigl(1+3^{\,1-2^i}\bigr)
+       \ >\ 2.766696778137641396.
+\]
+Whether any fixed \(c\) suffices remains open.
+
+\topic{Idea of the proof}
+Each deletion displaces at most \(t-1\) voters. A voter can move repeatedly,
+so adding the displaced counts over all deletions is expensive. Instead
+we choose small menus for successive groups of displaced voters. At any
+stopping time, a voter's \emph{last} loss of a satisfactory option is
+enough to charge their demand to one of these groups. The construction
+balances the number of goods reopened against the demand that remains.
+
+\newpage
+\parthead{2}{What a closure costs}
+The general upper bound of Fish, Gonczarowski and Hart
+\cite[Theorems 1.5 and 5.4]{FGH} has ratio \(g-2\) for complete lists when \(g\ge7\).
+Fish \cite[Table 2]{Fish} reports a bound of about \(g/2+\log_2(g+1)\) for
+possibly incomplete lists. Our proof improves the dependence on \(g\) by
+allowing a closed good to return. For the lower bound we extend the
+nine-good example reported by Fish \cite[Table 3, turn 5]{Fish}. We discuss
+the relationship to that example in Section 6.
+
+\topic{Demand}
+Give voter \(v\)'s listed goods distinct positive ranks \(r_v(j)\), with
+larger ranks preferred. Give unlisted goods rank zero. Write
+\(m_v(M)=\max(\{0\}\cup\{r_v(x):x\in M\})\). For a list \(A\) of voters, put
+\[
+ D_A(M,j)=\#\{v\in A:r_v(j)>m_v(M)\},
+\]
+counting repeated records separately. Thus \(D_V(M,j)\) counts people who
+would choose an absent \(j\) upon entry. If \(j\in M\), its current use is
+\(D_V(M\setminus\{j\},j)\). We call a menu \emph{viable} if each offered
+good has at least \(t\) users. Put \(T=t-1\).
+
+\topic{Why reopen goods?}
+Suppose \(t=2\). Each voter lists a different first choice followed by the
+same fallback. With all goods offered, the fallback has no users. Closing it
+first, then the first choices, leaves the empty menu. The fallback would
+now attract everyone. This example also suggests whom to consult when
+reopening services. A good chosen for the displaced voters can cover many
+individual losses at once.
+
+\stmt{Lemma 3 (committee)}
+Let \(C=4911/1000\). For every voter list \(A\) and integer \(k\ge0\), there
+is a set \(R\subseteq G\) of size at most \(k\) such that
+\[
+                 (k+1)D_A(R,j)\le C\abs{A}
+                    \qquad (j\in G).                         \tag{1}
+\]
+No usage quota is imposed on \(R\). Section 5 proves the version with
+denominator \(k+1\), adapting the committee method of Nguyen, Song and
+Lin \cite{NSL} as presented by Charikar, Ramakrishnan and Wang
+\cite[Section 3, Theorem 4]{CRW}. We use the extra unit to round committee sizes down, including when the
+available number of places is zero. The displayed estimate in
+\cite[Theorem 4]{CRW} has denominator \(k\).
+
+\topic{One step}
+Start with all goods offered. Stop if the menu is viable. Otherwise,
+delete one good used by at most \(T\) voters and record its users. Then
+adjoin a committee chosen for a scheduled block of consecutive deletions
+ending with this one. A step consists of the deletion and this addition.
+A voter may be recorded at several steps.
+
+For a block \(I\) of \(d\) steps let \(A_I\) be the concatenation of its records.
+Given a real allowance \(b_I>0\), apply Lemma 3 with
+\(k_I=\fl{CTd/b_I}\). The committee \(R_I\) uses at most \(k_I\) places and
+\[
+              D_{A_I}(R_I,j)\le \frac{CTd}{k_I+1}<b_I.       \tag{2}
+\]
+A place counts toward the budget even if its good is already open.
+The next section shows how to use these bounds when goods close again.
+
+\newpage
+\parthead{3}{A schedule that works at every stopping time}
+A block is \emph{completed} when its committee has been added. Fix a
+positive total allowance \(B\). We seek a schedule such that every prefix
+of the steps can be covered by completed blocks whose allowances sum
+to at most \(B\). The empty prefix has an empty cover.
+
+\stmt{Lemma 4 (last loss)}
+At the end of any such prefix, the current menu \(M\) satisfies
+\(D_V(M,j)\le\fl{B}\) for every \(j\).
+
+\topic{Proof}
+Fix a voter counted by \(D_V(M,j)\). Initially, the menu included \(j\).
+Consider the last state, among the initial state and the ends of steps,
+in which this voter's best available rank was at least \(r_v(j)\).
+At the next step the voter had to be a user of the deleted good.
+Otherwise that earlier choice would still be available. The deletion
+therefore recorded the voter.
+
+Choose a covering block containing this deletion. At the end of that
+block the voter strictly preferred \(j\) to every available good, including
+all members of the block's committee. Charge the voter to their record
+at the chosen deletion in that block. Different voters use distinct
+records. The charge remains valid if members of that committee close
+later. Summing (2) over the cover and using integrality proves the claim.
+\finish
+
+\topic{Recursive schedule}
+A schedule of height \(n\) has \(2^n-1\) steps. Height zero is empty.
+At positive height, divide the steps into a left schedule of height
+\(n-1\), one middle step and a right schedule of height \(n-1\).
+The middle committee uses all the records of the left schedule and the
+middle deletion, a block of \(2^{n-1}\) steps. Assign allowances as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Left schedule & Middle block & Right schedule\\
+\midrule
+Allowance & \(B\) & \(2B/(n+1)\) & \((n-1)B/(n+1)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+At height one the right schedule is empty. A prefix ending before the
+middle uses the left cover. A later prefix uses the middle block and
+a cover of the right prefix. Their allowances sum to at most \(B\), as
+required. The left allowance can be reused in full because the middle
+block supersedes the entire left cover.
+
+\topic{Example}
+At height three the block ending at each of the seven steps is
+\[
+ \{1\},\quad [1,2],\quad \{3\},\quad [1,4],\quad
+ \{5\},\quad [5,6],\quad \{7\}.
+\]
+Here intervals denote integer steps. The diagram shows three choices
+of cover as the procedure advances. Each bar ends at the step when its
+committee was added.
+\begin{center}
+\begingroup
+\setlength{\unitlength}{1pt}\sffamily\small
+\begin{picture}(372,86)
+\color{grey}
+\put(0,72){\makebox(73,10)[l]{After step}}
+\multiput(84,3)(40,0){8}{\color{grey!25}\line(0,1){62}}
+\put(84,72){\makebox(40,10){1}}\put(124,72){\makebox(40,10){2}}
+\put(164,72){\makebox(40,10){3}}\put(204,72){\makebox(40,10){4}}
+\put(244,72){\makebox(40,10){5}}\put(284,72){\makebox(40,10){6}}
+\put(324,72){\makebox(40,10){7}}
+\put(0,48){\makebox(57,16)[c]{3}}\put(0,26){\makebox(57,16)[c]{4}}
+\put(0,4){\makebox(57,16)[c]{6}}
+\color{sea!15}
+\put(85,48){\rule{78pt}{16pt}}\put(245,4){\rule{78pt}{16pt}}
+\color{navy!12}
+\put(165,48){\rule{38pt}{16pt}}\put(85,26){\rule{158pt}{16pt}}
+\put(85,4){\rule{158pt}{16pt}}
+\color{navy}
+\put(84,48){\makebox(80,16){\( [1,2] \)}}\put(164,48){\makebox(40,16){\(\{3\}\)}}
+\put(84,26){\makebox(160,16){\([1,4]\)}}\put(84,4){\makebox(160,16){\([1,4]\)}}
+\put(244,4){\makebox(80,16){\([5,6]\)}}
+\end{picture}
+\endgroup
+\end{center}
+At step four the block \([1,4]\) replaces both earlier blocks in the
+accounting. Its allowance is \(B/2\), leaving \(B/2\) for the remaining steps.
+
+\newpage
+\parthead{4}{Paying for the schedule}
+Let \(H_n=\sum_{i=1}^n 1/i\). For any \(n\) with \(2^n>g+1\), we claim
+that the following threshold suffices for stability.
+\[
+ u>\fl{B_n},\qquad
+ B_n=\frac{C}{4}\,T\,\frac{2^n}{2^n-1-g}\,n(n+H_n).           \tag{3}
+\]
+To count all places allocated by a schedule of height \(n\) and allowance
+\(B\), bound their number by \(CT\,2^n f_n/B\). At height one a single
+committee uses at most \(CT/B\) places, so take \(f_1=1/2\).
+For \(n>1\) the left, middle and right terms give, in order,
+\[
+ f_n=\frac{f_{n-1}}2+\frac{n+1}{4}
+       +\frac{n+1}{2(n-1)}f_{n-1}
+     =\frac{n}{n-1} f_{n-1}+\frac{n+1}{4}.
+\]
+Dividing by \(n\) and summing gives \(f_n=n(n+H_n)/4\).
+Choose \(B=B_n\). All committees together use at most \(2^n-1-g\) places.
+Each step removes one good. With \(g\) initial goods, the menu must
+therefore be empty if all \(2^n-1\) steps are taken. Since the empty menu
+is viable, the procedure stops by that time. Lemma 4 bounds demand at
+the stopping time, proving (3).
+
+\topic{Uniform bound}
+For \(K=1+\fl{\log_2(2g)}\le8\), direct inspection of \(2g<2^K\) gives
+\(g\le2K^2\). Simply delete underused goods until viable. Each deletion
+can increase demand for a given good by at most \(T\), so \(gT\) bounds
+its final demand. For \(K\ge9\), take \(n=K+1\). As \(2(g+1)\le2^K\),
+the width factor \(2^n/(2^n-1-g)\) is at most \(4/3\). The averages
+\(H_n/n\) decrease, and \(H_{10}/10<2929/10000\). Hence
+\[
+ \frac{B_n}{K^2 T}\le
+ \frac{4911}{4000}\,\frac43
+ \left(\frac{10}{9}\right)^2\frac{12929}{10000}
+ < 2.613 .
+\]
+
+\topic{Asymptotic bound}
+Put \(L=1+\fl{\log_2(g+1)}\), \(h=1+\fl{\log_2 L}\) and \(n=L+h\).
+Since \(h\le L<2^h\), we have \(n<2^{h+1}\). Grouping the reciprocals
+in \(H_n\) into blocks starting at \(1,2,4,\ldots\) gives \(H_n\le h+1\).
+Also \(2^n\ge(g+1)(L+1)\), so the width factor is at most \(1+1/L\).
+Using \(n+h+1\le4L\) gives
+\[
+  B_n\le\frac{4911}{4000}Tn(n+h+1)(1+1/L)
+       \le\frac{4911}{4000}T(L+h)(L+2h+5).                  \tag{4}
+\]
+Since \(L=\log_2 g+O(1)\) and \(h=O(\log L)\), this proves Theorem 1
+subject to Lemma 3.\finish
+
+\topic{Scale}
+For \(g=2^{20}\) and \(t=2\), the simple formula in Theorem 1 gives
+\(u=1{,}265\). Taking \(n=23\) in (3) instead gives \(862<B_{23}<863\),
+so \(u=863\) suffices. These are worst-case guarantees. The earlier
+linear bounds can be better for small \(g\).
+
+\newpage
+\parthead{5}{Proof of the committee lemma}
+We give a finite proof of (1). Write \(N=\abs A\) and assume \(N>0\).
+The prefix method in \cite{NSL,CRW} finds targets that few voters would
+surpass by switching to any single good. We first obtain the required
+weights by a grid argument.
+
+\topic{Balancing prefixes}
+For a vector \(z\) of nonnegative weights on \(G=\{1,\ldots,g\}\), set
+\(p_{vj}(z)=\sum_{x:r_v(x)\ge r_v(j)}z_x\). A prefix at rank zero includes
+all goods.
+Fix integers \(0<a<b\) and put \(q=\fl{aN/b}<N\). We seek integer
+weights \(w\) of total \(W>0\) such that for each \(j\) at most \(q\)
+voters have \(p_{vj}(w)<aW/b\).
+
+Set \(m=b(q+1)g+g+1\). Label the integer vertices \(z\) of \([0,m]^g\).
+If any coordinate vanishes, use one such index as the label. Otherwise
+use a good \(j\) with more than \(q\) voters satisfying \(p_{vj}(z)<m\),
+if one exists. Use label 0 in the remaining case. Label 0 is absent on
+each lower face and label \(j\) is absent on \(z_j=m\).
+
+Triangulate each unit cube by increasing its coordinates successively
+by one in every possible order. The triangulations agree on common
+faces. An odd number of simplices have all labels. Indeed, count incidences
+with facets labelled \(0,\ldots,g-1\) modulo two. A fully labelled
+simplex contributes once, one using precisely these \(g\) labels twice,
+and all others zero times. Interior facets pair off. Only the outer face
+\(z_g=m\) can contribute. Its labelling satisfies the same rules in
+dimension \(g-1\), so induction from a single vertex proves the assertion.
+
+In a fully labelled simplex let \(z\) have label 0 and set \(w_i=z_i-1\).
+All vertices there dominate \(w\) coordinatewise. If \(w_j>0\), the vertex
+labelled \(j\) has positive \(j\)-th coordinate. It follows that more than
+\(q\) voters have \(p_{vj}(w)<m\). For one voter the goods with such
+prefixes have total weight less than \(m\), by taking the prefix of
+the lowest-ranked among them. Double counting gives \((q+1)W\le Nm\).
+If \(W=0\), every coordinate of \(z\) is one, contradicting its label
+since \(g<m\). From \(aN\le b(q+1)-1\) we get
+\(aW+bg\le bm-m/(q+1)+bg\le bm\).
+Thus \(p_{vj}(w)<aW/b\) implies \(p_{vj}(z)<m\), proving the claim.
+
+\topic{Choosing the committee}
+Induct on \(k\). The empty committee suffices for \(k\le3\) or \(N=0\).
+Otherwise put \(\ell=\fl{5(k+1)/7}\) and \(\alpha=5/(2\ell+2)\).
+Use the weights for \(a/b=\alpha\). Each voter's target is the highest
+rank whose prefix weighs at least \(\alpha W\), allowing rank zero.
+For any \(j\), at most \(\alpha N\) voters rank \(j\) above target.
+
+Count zero targets as met. Among voters still below target some good
+meets at least a fraction \(\alpha\) of targets, by averaging with
+probabilities \(w_j/W\). After \(\ell\) greedy choices the fraction left
+is at most
+\[
+ (1-\alpha)^\ell \le \exp\!\left(-\frac{10\ell}{4\ell-1}\right)
+ < e^{-5/2}<0.082089 .
+\]
+Here \(\ln(1-x)\le-2x/(2-x)\) on \((0,1)\) by differentiation. The
+degree-eleven Taylor sum for \(e^{5/2}\) exceeds \(10^6/82089\).
+Recurse on the remaining voters with \(k-\ell\) places. Any voter
+preferring \(j\) to the union either ranks it above target or is among
+the remaining voters and prefers it to the recursive committee. Since
+\(\ell+1\ge5(k+1)/7\) and \(k-\ell+1\ge2(k+1)/7\), we obtain
+\[
+ (k+1)D_A(R,j)\le \tfrac72(1+0.082089C)N
+ =4.9109867765N<CN. \qquad\square
+\]
+
+\newpage
+\parthead{6}{A recursive obstruction}
+Write \(m_0=T_0=U_0=1\) and define
+\[
+ m_{r+1}=3m_r^2,\qquad T_{r+1}=m_r T_r,\qquad
+ U_{r+1}=(m_r+1)U_r.                                        \tag{5}
+\]
+For every \(r\ge0\), \(g\ge3^r\) and integer \(h\ge1\), we construct a
+complete strict profile of \(hm_r\) voters on \(g\) goods with no stable
+menu whenever \(t>hT_r\) and \(1\le u\le hU_r\).
+
+\topic{Short lists}
+Begin with one voter listing the sole good. To pass from \(r\) to
+\(r+1\), make three disjoint copies of the old goods indexed cyclically.
+For each copy \(i\) and each ordered pair of old ballots \((a,b)\), create
+a ballot listing \(a\) in copy \(i\) followed by \(b\) in copy \(i+1\).
+Count all occurrences, even if two ballots agree.
+
+Call a menu covering if it meets every list. We prove simultaneously
+that a covering menu has an offered good with at most \(T_r\) users and
+a noncovering menu has an omitted good that would attract at least \(U_r\)
+users. Both assertions hold for the single initial voter.
+
+Let \(M_i\) be the part of a new menu in copy \(i\), and write \(d_i\)
+for the number of old ballots it misses. Write \(F_r(M,x)\) for demand
+against \(M\setminus\{x\}\) on the old electorate. Whether \(x\) is offered
+or absent, the demand for its copy satisfies
+\[
+ F_{r+1}(M,(i,x))=(m_r+d_{i-1})F_r(M_i,x).                  \tag{6}
+\]
+For a voter starting in \(i\), each first ballot supporting \(x\) is paired
+with all \(m_r\) second ballots. For a voter starting in \(i-1\), exactly
+the \(d_{i-1}\) missed first ballots let the second ballot decide.
+
+The new menu misses a list precisely when two consecutive counts
+\(d_{i-1},d_i\) are positive. In this case the witness omitted from \(M_i\)
+attracts at least \((m_r+1)U_r\) users by (6). Otherwise at least two
+counts vanish. On a three-cycle they can be written \(d_{i-1}=d_i=0\).
+The weak offered good in \(M_i\) then has at most \(m_r T_r\) users.
+This proves the induction.
+
+\topic{Completing and replicating}
+Pad with unlisted goods to reach \(g\), then append all missing goods at the
+bottom of each ballot in any strict order. Classify each menu by coverage
+of the original short lists. For a covering menu the old choices persist.
+For a noncovering menu everyone who would have chosen the omitted
+witness upon entry still prefers it to the available alternatives. Thus
+the obstruction survives completion with the same voters and goods.
+Repeating every ballot \(h\) times multiplies both counts by \(h\).
+Compare the general completion argument in \cite[Lemma A.2]{FGH},
+which adds a good and voters.
+
+\topic{The nine-good starting point}
+At depth two the construction gives 27 four-entry lists. They are the
+four-entry prefixes of the first \(8/3\) example in Fish's released
+experiment \cite[Table 3, turn 5]{Fish}, up to relabelling. In residues
+modulo nine, each list begins \(i,i+3\) followed by \(j,j+3\) for
+\(j\in\{i+1,i+4,i+7\}\). The classes modulo three give the copies in (6).
+
+\newpage
+\parthead{7}{From finite examples to the lower bound}
+For the profile in Section 6 take \(t=hT_r+1\) and \(u=hU_r\).
+The ratio at which stability fails is
+\[
+ \frac{u-1}{t-1}=\frac{U_r}{T_r}-\frac{1}{hT_r}.
+\]
+Replication rules out every proposed sufficient ratio strictly below
+\(U_r/T_r\). The table gives the original electorate before replication
+and the limiting ratio as \(h\) grows.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Depth & Goods & Voters \(m_r\) & \(T_r\) & \(U_r\) & \(U_r/T_r\) \\
+\midrule
+1 & 3  & 3 & 1 & 2 & 2.00000\\
+2 & 9  & 27 & 3 & 8 & 2.66667\\
+3 & 27 & 2,187 & 81 & 224 & 2.76543\\
+4 & 81 & 14,348,907 & 177,147 & 490,112 & 2.76670\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{A finite witness}
+For 27 goods and 2,187 voters, the unreplicated construction fails at
+\(t=82\), \(u=224\). Its actual ratio \(223/81\) already exceeds the
+earlier limiting obstruction of \(8/3\). This example works with complete
+lists and needs no limiting argument.
+
+\topic{Proof of Theorem 2}
+If a real \(c\) suffices universally, taking arbitrarily large \(h\)
+gives \(c\ge U_r/T_r\) for every \(r\). Since \(m_i=3^{2^i-1}\),
+\[
+ \frac{U_r}{T_r}=\prod_{i=0}^{r-1}\left(1+\frac1{m_i}\right)
+ =\prod_{i=0}^{r-1}\bigl(1+3^{\,1-2^i}\bigr).
+\]
+The product converges since \(\sum_i 1/m_i\) converges. Its first six
+factors alone give the strict numerical conclusion, by cross multiplication,
+\[
+ \frac{U_6}{T_6}
+ =\frac{4343832630428277249217783808}{1570042899082081611640534563}
+ >2.766696778137641396 .
+\]
+For a rational \(c=a/b\) with \(a\ge0\) and \(b>0\) integers, one can dispense
+with the limit over \(h\). If \(aT_r<bU_r\), then \(aT_r\le bU_r-1\).
+Taking \(h=b\) gives a counterexample at a ratio at least \(a/b\).
+This is the finite implication used in the formal proof.\finish
+
+\topic{Where the gap remains}
+In the upper bound the algorithm may stop after any deletion. Successive
+scales of the schedule must therefore be able to pay for every prefix.
+The obstruction grows in a different way. At depth \(r+1\) it gains a
+factor \(1+1/m_r\) over the previous ratio, and these gains have a finite
+product. Extending that recursion to larger electorates alone cannot
+rule out a constant sufficient ratio. A natural question is whether the
+same voters can be protected across several scales more economically
+than by summing separate committee bounds.
+
+\newpage
+\linespread{1.00}\selectfont
+\parthead{8}{Formal statements and reproducibility}
+The companion Lean 4.36.0 project uses the standard library.
+To encode the paper's model in \Lean{Challenge.lean}, enumerate \(G\)
+once and count every occurrence in the voter list. The predicate \Lean{wants} compares a
+positive score with every score in the menu. The output has no duplicate
+goods, so erasing an offered good before testing it counts its users
+exactly. The formal upper bound also allows ties, counting only unique
+positive winners and strict improvements. The paper assumes strict lists.
+
+\topic{What is checked}
+The independent comparison selects two declarations in the namespace
+\Lean{Walras.Menus}. The first is the finite uniform bound of Theorem 1.
+The second is the rational implication at the end of Section 7.
+The last four rows are additional results in the same project.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Statement & Lean declaration in \Lean{Walras.Menus}\\
+\midrule
+Theorem 1, finite bound & \texttt{uniform\_threshold}\\
+Theorem 2, rational bound & \texttt{Lower.numerical\_barrier}\\
+\midrule
+Height bound (3) & \texttt{sharp\_threshold}\\
+Explicit bound (4) & \texttt{log\_threshold}\\
+Complete finite counterexamples & \texttt{Lower.complete\_lower}\\
+Necessity at every depth & \texttt{Lower.necessary}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The proof uses propositional extensionality, classical choice and
+quotient soundness. The two unproved declarations in the reference file
+supply the comparison targets. The solution does not import that file.
+Lean proves the residual estimate in Section 5 by integer inequalities.
+The real asymptotics, passage to an infinite product and historical
+comparisons are separate arguments. We give no polynomial running-time
+guarantee for the finite grid search.
+
+\topic{Methodology}
+The human project lead commissioned and directed this research.
+OpenAI Codex agents using GPT-6.3 Astra developed the proofs, extended
+the nine-good construction, wrote Lean code and performed internal
+checks. Codex agents also searched the literature, prepared this text,
+checked the correspondence between the statements and the proofs,
+and ran the verification tools. These internal reviews do not establish
+priority or constitute external peer review.
+
+\medskip
+\begingroup
+\small
+\renewcommand{\refname}{\sffamily\large\color{navy}References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{4pt}
+\bibitem{FGH}
+Sara Fish, Yannai A. Gonczarowski and Sergiu Hart.
+\emph{Stable Menus of Public Goods: A Matching Problem}.
+\arxivref{2402.11370v2}, 2025.
+\bibitem{Fish}
+Sara Fish. \emph{Stable Menus of Public Goods: AI-Enabled Progress}.
+\arxivref{2606.16989v1}, 2026.
+\href{https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/data/autoresearcher/20260525_165031__auto_researcher_prompt_type_simple_model_gpt-5.5-pro_effort_none_bound_lower_context_with_max_turns_10.json}{Experiment record},
+WithContextLower, turn 5.
+\bibitem{NSL}
+Thanh Nguyen, Haoyu Song and Young-San Lin.
+\emph{A Few Good Choices}. \arxivref{2506.22133v2}, 2025.
+\bibitem{CRW}
+Moses Charikar, Prasanna Ramakrishnan and Kangning Wang.
+\emph{An Exposition of Five Candidates Suffice for a Majority}.
+\arxivref{2606.14666v2}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

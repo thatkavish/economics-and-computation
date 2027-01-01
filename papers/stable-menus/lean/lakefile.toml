@@ -1,0 +1,8 @@
+name = "walras"
+version = "0.1.0"
+defaultTargets = ["Walras"]
+[[lean_lib]]
+name = "Walras"
+
+[[lean_lib]]
+name = "Challenge"

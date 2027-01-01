@@ -1,0 +1,128 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# To prepare formalization.yaml, replace all three nulls. Authors and
+# responsible maintainers are nonempty lists of human names. The SPDX
+# license identifier must match the one complete repository-root license.
+version: "v0.4"
+project:
+  name: "Stable Menus of Public Goods: A Polylogarithmic Upper Bound and a Stronger Lower Bound"
+  description: >-
+    A planner offers a subset of g public goods to voters with strict,
+    possibly incomplete rankings. Every offered good must attract at least
+    t users. Adding any one omitted good must attract fewer than u users
+    to that good. For integers t at least two, a stable menu always exists
+    if u exceeds 2.613 times the squared bit length of 2g times (t minus
+    one). In the other direction, even for complete rankings, any universal
+    rational threshold on the ratio (u minus one) / (t minus one) must
+    exceed 2.766696778137641396. Whether a constant threshold suffices
+    for all g remains open in this work.
+  authors: null
+  license: null
+  responsible_maintainers: null
+classification:
+  arxiv: ["cs.GT"]
+  msc2020: ["91B18", "91B14", "03B35"]
+sources:
+  - title: "Stable Menus of Public Goods: A Polylogarithmic Upper Bound and a Stronger Lower Bound"
+    type: original-proof
+    relationship: other
+    note: >-
+      The accompanying manuscript and formalization present the two
+      bounds together. The proof development is included in this project.
+  - title: "Stable Menus of Public Goods: A Matching Problem"
+    authors: ["Sara Fish", "Yannai A. Gonczarowski", "Sergiu Hart"]
+    id: "arXiv:2402.11370v2"
+    location: "https://arxiv.org/abs/2402.11370"
+    relationship: background
+    note: "Definitions 2.1–2.4 give the public goods model and the two stability conditions."
+  - title: "Stable Menus of Public Goods: AI-Enabled Progress"
+    authors: ["Sara Fish"]
+    id: "arXiv:2606.16989v1"
+    location: "https://arxiv.org/abs/2606.16989"
+    relationship: background
+    note: >-
+      Earlier upper and lower bounds. The nine-good construction motivates
+      the three-copy recursion used for the stronger lower bound.
+  - title: "A few good choices"
+    authors: ["Thanh Nguyen", "Haoyu Song", "Young-San Lin"]
+    id: "arXiv:2506.22133v2"
+    location: "https://arxiv.org/abs/2506.22133v2"
+    relationship: background
+    note: "Committee selection and the prefix method used in the upper bound."
+  - title: "An Exposition of Five Candidates Suffice for a Majority"
+    authors: ["Moses Charikar", "Prasanna Ramakrishnan", "Kangning Wang"]
+    id: "arXiv:2606.14666v2"
+    location: "https://arxiv.org/abs/2606.14666v2"
+    relationship: background
+    note: "Committee bound and proof ideas. The Lean development proves its own finite version."
+related_formalizations: []
+status:
+  scope: >-
+    The two compared theorems are a finite sufficient condition and a
+    necessary condition on rational ratios, both for integer thresholds.
+    The solution also proves the underlying finite estimates and a
+    family of complete-ranking obstructions. The asymptotic interpretation,
+    any bound on runtime and the optimal universal constant are outside
+    the comparison. Only the independent Challenge has two deliberate holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.3 Astra"]
+      framework: "Codex"
+      tool_setup: "Parallel mathematical exploration, Lean 4.36.0 with Std, Comparator, Nanoda and con-ron."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Local Apple Silicon verification and remote inference"
+      prompting_notes: >-
+        Improve general stable-menu bounds, challenge the proposed proofs,
+        and formalize the finite claims and their proofs in Lean.
+  spend_usd: "not tracked"
+  notes: >-
+    A human commissioned and directed the research. Codex agents developed
+    the repair schedule, counting argument and recursive obstruction,
+    translated the proofs into Lean, and prepared and checked the exposition.
+    The current development extends an earlier internal version of the
+    same project. No outside formalization is a project dependency.
+fidelity:
+  divergences: >-
+    Encode each listed good with a distinct positive rank and each
+    unacceptable good with zero. A repeated voter counts once per occurrence.
+    Enumerate each good once for g to count goods. The upper theorem also
+    admits tied scores and then counts only unique positive first choices
+    and strict improvements. The lower theorem requires every good to have
+    a positive distinct score for each voter. The empty menu is allowed.
+    There is no separate cap on the number of offered goods.
+review:
+  status: agent-reviewed
+  reviewers: ["Codex agents conducting internal statement review"]
+  notes: >-
+    Codex agents compared the definitions to the model, audited statements
+    and checked proofs locally. Comparator, Nanoda and con-ron passed on the
+    strengthened declarations in a Linux run. Independent human review is
+    unrecorded. These checks do not establish novelty or priority.
+alignment:
+  namespace: Walras.Menus
+  statements:
+    - source: "Uniform sufficient threshold"
+      lean: "Walras.Menus.uniform_threshold"
+      module: "Walras.Menus.Uniform"
+      status: proved
+      note: >-
+        For K equal to one plus the integer base-two logarithm of twice the
+        goods-list length, u must strictly exceed floor(2613 K² (t−1)/1000).
+        This includes an empty input with K equal to one.
+    - source: "Necessary threshold for complete rankings"
+      lean: "Walras.Menus.Lower.numerical_barrier"
+      module: "Walras.Menus.Barrier"
+      status: proved
+      note: >-
+        If a/b with positive denominator guarantees stability whenever
+        a(t−1) ≤ b(u−1) on every complete strict profile with t ≥ 2 and
+        u ≥ 1, then 10^18 a > 2766696778137641396 b.
+acknowledgements: >-
+  The cited works supply the model, earlier examples and committee ideas.
+  Lean and its standard library support the proof. STATEMENTS.md gives the
+  correspondence between the two formal statements and the paper.

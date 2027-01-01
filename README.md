@@ -1,0 +1,17 @@
+# Walras papers
+
+Research in economics and computation, with a separate manuscript, proof project and verification instructions for each paper.
+
+## Stable menus of public goods
+
+**[Read the paper](papers/stable-menus/paper/main.pdf)** · [TeX source](papers/stable-menus/paper/main.tex) · [Lean statements](papers/stable-menus/lean/Challenge.lean) · [Reproduce the results](papers/stable-menus/README.md)
+
+A town can close a lightly used service and find that many people want it back after other services close. How large must the gap between the minimum usage of an open service and the demand needed to justify a new one be to guarantee a stable choice?
+
+We give a sufficient ratio of order $(\log g)^2$ for $g$ public goods, allowing incomplete rankings. Even if every voter ranks every good, any universal sufficient ratio must exceed $2.766696778137641396$. The existence of a universal constant remains open.
+
+The [proof guide](papers/stable-menus/lean/STATEMENTS.md) explains the two finite statements selected for comparison, how voters are represented, and which conclusions use ordinary mathematical arguments. The paper documents the role of AI in the research. The repository makes no claim of external peer review.
+
+## Repository layout
+
+Each paper lives under `papers/<paper-name>/`. Its proof project has its own Lean toolchain, Lake manifest and Comparator configuration. To cite a particular version, give the paper title and the full Git commit or the versioned record when available. Only the material for that paper is needed to reproduce it.

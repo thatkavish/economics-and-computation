@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Walras",
+  "theorem_names": ["Walras.Menus.uniform_threshold", "Walras.Menus.Lower.numerical_barrier"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
