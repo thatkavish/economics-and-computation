@@ -20,8 +20,10 @@ classification:
   msc2020: ["91B18", "91B14", "03B35"]
 sources:
   - title: "Stable Menus of Public Goods: A Polylogarithmic Upper Bound and a Stronger Lower Bound"
-    type: original-proof
-    relationship: other
+    type: paper
+    authors: ["Kavish Garg"]
+    id: "https://github.com/thatkavish/economics-and-computation/blob/35755847cc3c2e402a6e1c7ff3429c78b2c3012f/papers/stable-menus/paper/main.pdf"
+    relationship: formalizes
     note: >-
       The accompanying manuscript and formalization present the two
       bounds together. The proof development is included in this project.
@@ -46,7 +48,7 @@ sources:
       ratio 8/3 on nine goods. The experiment records below identify
       the pruning argument and the ballots we extend.
   - title: "Fish experiment archive, WithContextUpper trial 1"
-    type: experiment-log
+    type: other
     id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20upper%20WITH%20CONTEXT.html"
     location: "Step 4, pruning lemma"
     relationship: adapts
@@ -54,7 +56,7 @@ sources:
       Removing an offer with fewer than t users raises demand for any
       entrant by at most t minus one.
   - title: "Fish experiment archive, WithContextLower autoresearcher turn 5"
-    type: experiment-log
+    type: other
     id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/data/autoresearcher/20260525_165031__auto_researcher_prompt_type_simple_model_gpt-5.5-pro_effort_none_bound_lower_context_with_max_turns_10.json"
     location: "call_0013 and call_0014"
     relationship: adapts
@@ -64,13 +66,13 @@ sources:
       We pair short ballots independently across successive copies and
       prove the obstruction at every depth before completing the rankings.
   - title: "Fish experiment archive, WithContextLower single-shot trial 2"
-    type: experiment-log
+    type: other
     id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20lower%20WITH%20CONTEXT2.html"
     location: "lex_product_profile"
     relationship: background
     note: "Earlier experiment with full lexicographic products of cycles."
   - title: "Fish experiment archive, WithContextLower single-shot trial 3"
-    type: experiment-log
+    type: other
     id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20lower%20WITH%20CONTEXT3.html"
     location: "lex_cycle_prefs"
     relationship: background
