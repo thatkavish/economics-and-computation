@@ -29,7 +29,8 @@ sources:
   - title: "When Do Two Goods Require Lotteries?"
     type: paper
     authors: ["Kavish Garg"]
-    location: "papers/lottery-domains/paper/main.tex in this repository"
+    id: "https://github.com/thatkavish/economics-and-computation/blob/c34f49911246bc4a0ebcf86ab4447a499ec53e98/papers/lottery-domains/paper/main.pdf"
+    location: "Accompanying manuscript, Sections 1–14"
     relationship: formalizes
     note: >-
       The accompanying paper presents the common-set classification,
