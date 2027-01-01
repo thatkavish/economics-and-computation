@@ -1,7 +1,4 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# To prepare formalization.yaml, replace all three nulls. Authors and
-# responsible maintainers are nonempty lists of human names. The SPDX
-# license identifier must match the one complete repository-root license.
 version: "v0.4"
 project:
   name: "Stable Menus of Public Goods: A Polylogarithmic Upper Bound and a Stronger Lower Bound"
@@ -15,9 +12,9 @@ project:
     rational threshold on the ratio (u minus one) / (t minus one) must
     exceed 2.766696778137641396. Whether a constant threshold suffices
     for all g remains open in this work.
-  authors: null
-  license: null
-  responsible_maintainers: null
+  authors: ["Kavish Garg"]
+  license: "CC-BY-4.0"
+  responsible_maintainers: ["Kavish Garg"]
 classification:
   arxiv: ["cs.GT"]
   msc2020: ["91B18", "91B14", "03B35"]
@@ -81,7 +78,8 @@ automation:
         and formalize the finite claims and their proofs in Lean.
   spend_usd: "not tracked"
   notes: >-
-    A human commissioned and directed the research. Codex agents developed
+    Kavish Garg directed the research and maintains the formalization.
+    Codex agents developed
     the repair schedule, counting argument and recursive obstruction,
     translated the proofs into Lean, and prepared and checked the exposition.
     The current development extends an earlier internal version of the

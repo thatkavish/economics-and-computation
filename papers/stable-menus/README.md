@@ -1,6 +1,8 @@
 # Stable Menus of Public Goods
 ## A Polylogarithmic Upper Bound and a Stronger Lower Bound
 
+[Kavish Garg](https://github.com/thatkavish) · Research direction and formalization maintenance · [CC BY 4.0](../../LICENSE)
+
 [Manuscript](paper/main.pdf) · [Source](paper/main.tex) · [Lean reference statements](lean/Challenge.lean) · [Proof guide](lean/STATEMENTS.md)
 
 Let $t\ge 2$ be the minimum number of users of each offered good, and let $u$ be the entry threshold. Adding one omitted good must attract fewer than $u$ users. We study how the sufficient ratio $(u-1)/(t-1)$ depends on the number $g$ of goods.

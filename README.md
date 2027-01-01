@@ -12,6 +12,12 @@ We give a sufficient ratio of order $(\log g)^2$ for $g$ public goods, allowing 
 
 The [proof guide](papers/stable-menus/lean/STATEMENTS.md) explains the two finite statements selected for comparison, how voters are represented, and which conclusions use ordinary mathematical arguments. The paper documents the role of AI in the research. The repository makes no claim of external peer review.
 
+## Contact and reuse
+
+[Kavish Garg](https://github.com/thatkavish) directs the research and maintains the Lean formalizations. For questions or corrections, open a GitHub issue with the paper title and the relevant page or theorem.
+
+The original papers, Lean proofs, code and accompanying documentation are available under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE). You may share and adapt this work, including commercially. Credit the contributor, link to [the license](https://creativecommons.org/licenses/by/4.0/), and indicate any changes.
+
 ## Repository layout
 
 Each paper lives under `papers/<paper-name>/`. Its proof project has its own Lean toolchain, Lake manifest and Comparator configuration. To cite a particular version, give the paper title and the full Git commit or the versioned record when available. Only the material for that paper is needed to reproduce it.

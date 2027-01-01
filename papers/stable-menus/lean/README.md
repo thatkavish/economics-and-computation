@@ -31,4 +31,4 @@ The [committee proof](Walras/Menus/Rate.lean), [schedule](Walras/Menus/Harmonic.
 
 ### Project paths
 
-The project lives in `papers/stable-menus/lean` within the shared repository. The toolchain, manifest and comparison configuration belong to this project. The [metadata template](formalization.yaml.in) records references and formal scope pending confirmation of the public credits and license.
+The project lives in `papers/stable-menus/lean` within the shared repository. The toolchain, manifest and comparison configuration belong to this project. The [Palomar metadata](formalization.yaml) records the source papers, credits, license and scope. [Kavish Garg](https://github.com/thatkavish) maintains the formalization.

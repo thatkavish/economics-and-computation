@@ -42,4 +42,4 @@ Thus every rational candidate at or below 2.766696778137641396 fails. The proof 
 
 The construction builds on [Fish's nine-good example](https://arxiv.org/pdf/2606.16989#page=11) and on committee work by [Nguyen, Song and Lin](https://arxiv.org/abs/2506.22133v2) and [Charikar, Ramakrishnan and Wang](https://arxiv.org/pdf/2606.14666v2#page=6). The solution proves the committee estimate it uses within Lean. The original contributions claimed here concern the stable-menu bounds.
 
-A human directed the research. Codex agents developed the arguments and Lean proofs, reviewed the statement translation and prepared the exposition. This is an internal review. A successful kernel comparison verifies the formal claims. Novelty and fidelity to the economic question still require mathematical judgment.
+Kavish Garg directed the research and maintains the formalization. Codex agents developed the arguments and Lean proofs, reviewed the statement translation and prepared the exposition. This is an internal review. A successful kernel comparison verifies the formal claims. Novelty and fidelity to the economic question still require mathematical judgment.

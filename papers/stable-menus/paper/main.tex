@@ -1,4 +1,5 @@
-% Self-contained pdfLaTeX source. Compile twice with shell escape disabled.
+% Self-contained pdfLaTeX source. Compile with shell escape disabled.
+% SPDX-License-Identifier: CC-BY-4.0
 \documentclass[11pt,letterpaper]{article}
 % Avoid machine-specific PDF identifiers and optional path metadata.
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
@@ -12,8 +13,8 @@
 \definecolor{sea}{HTML}{006959}
 \definecolor{grey}{HTML}{43596A}
 \usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea]{hyperref}
-\newcommand{\PaperAuthor}{}
-\newcommand{\PaperContact}{}
+\newcommand{\PaperAuthor}{Kavish Garg}
+\newcommand{\PaperContact}{\href{https://github.com/thatkavish}{github.com/thatkavish}}
 \newcommand{\PaperTitle}{Stable Menus of Public Goods: A Polylogarithmic Upper Bound and a Stronger Lower Bound}
 \hypersetup{pdftitle={\PaperTitle},pdfauthor={\PaperAuthor},
  pdfsubject={Matching, public goods and mathematical economics}}
@@ -21,8 +22,7 @@
 \newcommand{\headtext}{\sffamily\footnotesize\color{grey}Stable menus of public goods}
 \def\ps@paper{\def\@oddhead{\headtext\hfil\textcolor{sea}{\sffamily\footnotesize\rightmark}}\let\@evenhead\@oddhead
  \def\@oddfoot{\hfil{\sffamily\small\color{grey}\thepage}}\let\@evenfoot\@oddfoot}
-\newcommand{\byline}{\ifx\PaperAuthor\@empty{\small\sffamily\color{grey}Manuscript for review}\else
- {\large\PaperAuthor}\ifx\PaperContact\@empty\else\quad{\small\sffamily\color{grey}\PaperContact}\fi\fi}
+\newcommand{\byline}{{\large\PaperAuthor}\quad{\small\sffamily\PaperContact}\quad{\small\sffamily\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}}
 \makeatother
 \pagestyle{paper}
 \linespread{1.055}\setlength{\parindent}{1.25em}
@@ -540,8 +540,8 @@ comparisons are separate arguments. We give no polynomial running-time
 guarantee for the finite grid search.
 
 \topic{Methodology}
-The human project lead commissioned and directed this research.
-OpenAI Codex agents using GPT-6.3 Astra developed the proofs, extended
+Kavish Garg directed this research and maintains its Lean formalization.
+\mbox{OpenAI} Codex agents using GPT-6.3 Astra developed the proofs, extended
 the nine-good construction, wrote Lean code and performed internal
 checks. Codex agents also searched the literature, prepared this text,
 checked the correspondence between the statements and the proofs,
