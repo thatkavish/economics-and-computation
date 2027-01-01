@@ -55,17 +55,17 @@
 \vspace{9pt}
 \begingroup\small
 \noindent\textbf{\color{sea}Abstract.}
-A seller has two goods and one additive buyer. Which sets of possible values
-guarantee a deterministic revenue maximizer for every joint distribution?
-When both values come from the same set, the answer is any set of at most
-two numbers and exactly one family of triples, \(\{0,d,2d\}\) with \(d>0\).
-Every failure has a witness on at most three valuation pairs, and three
-can be necessary. When each good has two possible values, six
-payment vectors determine optimal deterministic revenue. Two more give
-the unrestricted optimum. The two optima agree for every law exactly
-when the gaps agree or the longer interval starts at zero. Under
-independence, either interval starting at zero suffices. We formalize
-the finite-law classification, formulas and both binary criteria in Lean.\par
+How much more can a seller earn by offering lotteries to one additive
+buyer of two goods? With two possible values per good the sharp gain over
+optimal deterministic revenue is \(15.0644\%\) to four decimal places.
+With independent values it is \(9.0170\%\), even against the better of
+separate pricing and bundling. Six deterministic payment vectors and
+two lottery vectors suffice. When both values come from a common set,
+every law admits a deterministic optimum exactly for sets of size at
+most two and for \(\{0,d,2d\}\), \(d>0\). Three valuation pairs suffice
+to witness failure on a common square. On a general domain all triples
+can be safe while four types require a lottery. We formalize the main
+results in Lean.\par
 \endgroup
 \bigskip
 \parthead{1}{How much can a lottery add?}
@@ -498,62 +498,397 @@ the probabilities. Moving \(h\) even slightly above or below two breaks that
 guarantee, with a different minimum witness size on the two sides.
 
 \newpage
-\parthead{8}{Relation to earlier work and formal scope}
-Armstrong and Rochet \cite[Section 2]{AR} study four correlated types and
-two activities, allowing the activities to be probabilities. Our binary
-model specializes this framework to linear valuations and zero costs.
-For a low value \(a\), unit gap and rent penalty \(\zeta\),
-their one-activity maximization becomes \(\max_{q\in[0,1]}(a-\zeta)q=(a-\zeta)_+\), which has a kink.
-The direct comparison in Section 3 retains the restrictions on the
-original binary allocations and covers ties and zero masses.
+\parthead{8}{All triples can give the wrong answer}
+The three-atom conclusion in Theorem 1 uses the shape of the domain.
+Call a set of valuation pairs \emph{safe} if every law on it admits a
+deterministic optimum. Safety passes to subsets. Can we certify safety
+by examining every triple in an arbitrary finite set?
 
-Pycia \cite[Chapter 3]{P} treats two buyer types with many attributes.
-Haghpanah and Siegel \cite[Section 5.2]{HS} derive the equalizing lottery
-used in Section 6. A binary rectangle can carry four distinct types.
-With equal probabilities on \((8,1)\) and \((3,3)\), row 7 earns
-\(33/5\) and row 8 earns \(6\). Adding \((3,1)\) as a third equally
-likely type reverses the ranking in Example 4. Row 8 sells a chance of
-one good to the lowest type.
+\stmt{Theorem 6 (a minimal obstruction)}
+Every proper subset of
+\[
+             A=(1,0),\quad B=(0,1),\quad H=(2,2),\quad L=(1,3)
+\]
+is safe. With respective weights \(2,2,1,1\), however, the optimal
+deterministic and unrestricted revenues are \(8\) and \(9\).
 
-\topic{Formal scope}
-The independent specifications in \Lean{Challenge.lean} use finite lists
-of nonnegative weights over ordered fields in Lean 4.36.0. The winning
-rules work on the whole plane with seller-favorable ties. Competitors
-need only satisfy the constraints at positive atoms.
-\begin{center}
-\small
-\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\textbf{Proof.} Offer good one at \(1\), a half chance of good two at
+\(1/2\), and the pair at \(3\). The axis types take their respective
+offers and both interior types take the pair at utility one. Selling
+only the pair at \(4\) gives the deterministic benchmark.
+
+For any truthful rule write \(s=q_1(A),\,t=q_2(B),\,h=u(H),\,l=u(L)\).
+Participation gives \(p_A\le s,\ p_B\le t\). Imitation gives
+\(h\ge\max(s,t)\) and \(l\ge2t\). Write \(z_+=\max(z,0)\). Comparing
+the two interior reports yields
+\[
+   4-p_H\ge h+2(h-l)_+,\qquad 4-p_L\ge l+(l-h)_+ .
+\]
+Indeed, \(q_1(H)-q_2(H)\ge h-l\) forces a loss of at least
+\((h-l)_+\) of good two. Likewise \(q_2(L)-q_1(L)\ge l-h\) forces a
+loss of at least \((l-h)_+\) of good one. The combined payment shortfall
+is at least \(2\max(h,l)\). Thus revenue is at most
+\[
+       8+2s+2t-\max(2s,4t)\le9,
+\]
+since the excess is at most \(\min(2t,2s-2t)\le s\). For binary \(s,t\)
+the excess is nonpositive.
+
+\topic{Every law on each triple}
+Fill missing reports as in Section 3. On each triple, a mixture of the
+following deterministic vectors dominates the resulting payments coordinatewise.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Statement & Lean declaration\\
+Triple & Payment vectors & Mixture weights\\
 \midrule
-Theorem 1 & \texttt{Support.classification}\\
-Theorem 2 & \texttt{Support.Binary.exact\_binary}\\
-Corollary 3 & \texttt{Support.Binary.universal\_binary}\\
-Example 4, normalized & \texttt{Support.Binary.fifteen\_percent}\\
-Corollary 5 & \texttt{Support.Binary.universal\_product}\\
+\(A,B,H\)&\((0,0,4),(1,1,3)\)& \(1-m,m\), \(m=\max(s,t)\)\\
+\(A,B,L\)&\((1,0,4),(1,1,2)\)& \(1-t,t\)\\
+\(A,H,L\)&\((0,4,4),(1,3,3),(1,1,4)\)& \(1-s,z,s-z\), \(z=\min(s,l)\)\\
+\(B,H,L\)&\((0,4,4),(1,2,2),(1,3,1)\)& \(1-t,t-z,z\), \(z=(2t-h)_+\)\\
 \bottomrule
 \end{tabular*}
 \end{center}
-Both theorems and both corollaries are comparison targets.
-Example 4 is a checked consequence. For Corollary 5 Lean encodes
-independence as \(w_Lw_E=w_Iw_J\) and compares rows directly.
-Changing units, the observation about arbitrary laws and the need for
-three atoms in Section 7 are deductions in this paper.
+Offer each paying axis type its singleton at \(1\), and the pair at the
+largest interior payment. In the last vector of each of the last two
+rows one interior type buys the singleton. The first two comparisons
+follow from \(h\ge m\) and \(l\ge2t\). In the third row the two
+shortfalls are at least \(3s-2z,z\). In the fourth, \(h\ge t\) gives
+\(z\le t\), and the shortfalls are at least \(2t-z,2t+z\).
+Only constraints within each triple were used. For any given law one
+member of its mixture earns at least the average.\finish
+
+\newpage
+\parthead{9}{Two sharp revenue guarantees}
+Return to the binary rectangle of Section 2. Write \(R_j=w\cdot p^j\),
+and let \(S\) be the better revenue from pricing the goods separately
+or selling only the pair. Thus \(S\le D\le R\). We measure a gain
+relative to the revenue available without the lottery.
+
+\stmt{Theorem 7 (arbitrary dependence)}
+Let \(\rho\) be the root of \(x^3-3x+1=0\) in \((0,1/2)\). Then
+\[
+       R\le\left(1+\frac{\rho}{3-2\rho}\right)D,
+       \qquad 1.150644251426<1+\frac{\rho}{3-2\rho}<1.150644251427 .
+\]
+Equality is attainable with just three positive masses.
+
+\stmt{Theorem 8 (independent values)}
+Let \(q=(\sqrt5-1)/2\), so \(q^2+q=1\). Then
+\[
+       R\le (1+q^5)S\le(1+q^5)D,
+       \qquad 1.090169943749<1+q^5<1.090169943750 .
+\]
+Both inequalities are equalities for the same full-support product law.
+
+\topic{Which prices count}
+For any joint law,
+\(S=\max\{R_1,R_2,R_3,R_4,R_6\}\).
+Indeed a price can be raised to the next supported value without losing
+a sale. Separate pricing gives the first four scores. The pair at
+\(a+c\) or \(a+c+t\) gives rows 2 or 6. At \(a+c+1\), when \(t<1\),
+only \(I,E\) buy and row 4 does at least as well. For \(t=1\) this price
+is already in row 6. At \(a+c+1+t\) row 1 suffices. The remaining
+deterministic row 5 is dominated by row 7. Consequently
+\[
+                    R=\max\{S,R_7,R_8\}.
+\]
+
+\topic{The distributions attaining equality}
+In Theorem 7 put \(p=\rho,\ X=p(2-p)\) and use
+\[
+    (a,c,t)=\frac1X(1-2p,p^2,p(1-p)),\quad
+    w=(p,1-2p,p,0).
+\]
+Rows 2, 3, 5 and 6 tie at \(D=(1-p)^2/X\). Rows 1 and 4 fall short
+by \(c(1-2p)\) and \(p(t-c)\) respectively. Row 8 adds
+\(p(1-2p)/[(2-p)X]\). Dividing by \(D\) and using the cubic gives
+the claimed relative gain. The opening example is this construction
+at \(p=1/3\) after rescaling.
+
+In Theorem 8 take
+\[
+    (a,c,t)=(q,q^2,q),\qquad w=(q^2,q^3,q^3,q^4).
+\]
+Each item independently takes its high value with probability \(q^2\).
+All six deterministic scores are \(1\) and both lottery scores are
+\(1+q^5\), by \(q+q^2=1\). The two items have different gaps.
+Independence alone therefore leaves room for a gain even at the law
+that makes the seller indifferent among all six deterministic choices.
+
+\newpage
+\parthead{10}{Why the third type matters}
+\textbf{Proof of Theorem 7.}
+We can take total mass one. Zero mass is immediate. If \(a=0\) or
+\(t=1\), Corollary 3 applies. Assume \(a>0,\ t<1\), so \(D\ge a+c>0\).
+Write \((l,i,j,e)\) for the four masses and \(P=a+c+t\).
+
+\topic{The lottery in row 7}
+Move all mass at \(E\) to \(I\) and discard \(L\). This preserves
+rows 5, 6 and 7. On the resulting two-type law rows 1 and 4 are dominated
+by row 5, rows 2 and 3 by row 6. Its deterministic optimum is therefore
+\(\max(R_5,R_6)\le D\). Pycia's two-type theorem
+\cite[Ch.~3, Theorem 6.1]{P} gives \(R_7\le 9D/8\).
+
+Here is a direct verification for this row. If \(j=0\), row 5 suffices.
+Otherwise set \(m=(i+e)/j\). For a positive gain, subtract rows 5 and 6
+in turn and use \(D\ge Pj(m+1)\) to get
+\[
+  \frac{R_7-D}{D}
+  \le\frac{\min\{at,(1-t)(m-a)\}}{P(m+1)}
+  \le\frac{at(1-t)}{(a+t)(a+1-t)}\le\frac18 .
+\]
+The first expression peaks at the crossing \(m=a/(1-t)\).
+For the last inequality put \(w=t(1-t)\le1/4\).
+Then \(a^2+a+w\ge a(1+2\sqrt w)\ge8aw\).
+The case \(a=t=1/2,\ c=0,\ i=j=1/2\) attains \(9/8\). After scaling
+it is Pycia's pair of types.
+
+\topic{The lottery in row 8}
+The offer to \(L\) now contributes to revenue. We can bound the ratio
+without determining the entire law. Put
+\[
+ v=a+c+1,\quad p=\frac{c+t}{v},\quad r=\frac{1-t}{v},\quad
+ b=\frac{c}{v},\quad A=1-p-r,\quad X=p+r-b .
+\]
+Thus \(A=a/v>0,\ X=1/v,\ 0\le b<p,\ r>0\).
+Only \(s=i+j+e\), the mass outside \(L\), matters for row 8.
+The following three lines in \(s\) bound deterministic revenue below.
+\[
+ \frac Dv\ge\max\{A+b,\ ps+A(1-p),\ (1-r)s\},
+ \qquad \frac{XR_8}{v}=Ar+[p-(1-r)b]s . \tag{5}
+\]
+The outer lines come from rows 2 and 6. For the middle one, mix row 3
+with weight \(1-p\) and row 5 with weight \(p\). Dividing by \(v\)
+gives the middle line plus the nonnegative term \((1-p)pe\).
+
+The ratio of the affine numerator to any positive active line is monotone
+or constant on its interval. It increases when the constant line binds
+and decreases when the last line binds. Thus only the intersections
+on the upper envelope need to be tested.
+
+\newpage
+\parthead{11}{Optimizing the gain under dependence}
+We show that every excess \(R_8/D-1\) is bounded by some value of
+\[
+             G(p,r)=\frac{(1-p-r)pr}{(1-p-r+pr)(p+r-pr)} .
+\]
+This expression occurs at \(b=pr\), when the three lines in (5)
+meet. To see why this boundary suffices, first consider \(b\ge pr\).
+The middle line never rises above the two outer ones together. At
+their intersection \(s=(A+b)/(1-r)\), the excess bound from (5) is
+\[
+                   \frac{A(p-b)r}{(A+b)(1-r)X}.
+\]
+This decreases in \(b\), since \((p-b)/(p+r-b)\) decreases. Setting
+\(b=pr\) gives \(G(p,r)\).
+
+Now let \(b\le pr\). The middle line is active between \(s=A+b/p\)
+and \(s=1-p\). At the right intersection, substitution gives
+\[
+                 \frac{Apr}{(1-r)(1-p)X}\le G(p,r).
+\]
+At the left intersection write \(u=b/p\le r\). The excess bound is
+\[
+               \frac{Ab(1+r-u)}{(A+b)X}\le G(p,u).
+\]
+Indeed \(A/(A+b)\) can only increase upon replacing \(r\) by \(u\).
+Also \(X=(p+u-pu)+(r-u)\) and \(p+u-pu\le1\), so
+\((1+r-u)/X\le1/(p+u-pu)\). This includes \(b=0\).
+
+\topic{Balancing the two parameters}
+At fixed \(p+r\), both \(pr/(1-p-r+pr)\) and \(1/(p+r-pr)\)
+increase with \(pr\). Setting \(p=r=x\), where \(x=(p+r)/2\), gives
+\[
+             G(p,r)\le F(x)=\frac{x(1-2x)}{(2-x)(1-x)^2},
+                   \qquad 0<x<1/2 .
+\]
+The cubic in Theorem 7 decreases from a positive to a negative value
+on this interval. For its unique root \(\rho\),
+\[
+ \rho(2-x)(1-x)^2-(3-2\rho)x(1-2x)
+      =(x-\rho)^2(2/\rho-\rho x)\ge0 .
+\]
+Consequently \(F(x)\le F(\rho)=\rho/(3-2\rho)\).
+Since \(F(1/3)=3/20>1/8\), this also covers row 7. The construction
+in Section 9 attains the bound.\finish
+
+\topic{What binds}
+At that distribution the seller is indifferent between charging the
+low bundle price to everyone and charging the higher price to just the
+other two types. Row 8 retains the higher price on those two while
+earning revenue from \(L\). A two-type bound on row 7 cannot control
+this extra source of revenue.
+
+\newpage
+\parthead{12}{What independence buys}
+\textbf{Proof of Theorem 8.}
+Normalize to unit mass, the zero case being trivial. Let \(x,y\)
+be the probabilities of a high value for the first and second good,
+respectively. Put \(A=a(1-x), B=c(1-y)\) and write
+\[
+   F=\max\{a,x(1+a)\},\qquad H=\max\{c,y(c+t)\}.
+\]
+We have \(S\ge F+H\) and \(S\ge R_6\). Assume \(\Delta=R-S>0\).
+Independence gives \(R_7-R_8=(1-t)(x-A)\). The same comparison
+determines which price achieves \(F\). Define the two lower estimates
+\(U=F+y(c+t)\) and \(V=F+(1-x)y(c+t)+xc\) for separate revenue.
+Subtracting these and \(R_6\) from the winning lottery gives
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Case & \(R-U\) & \(R-V\) & \(R-R_6\)\\
+\midrule
+\(A\le x\), row 7 & \(xB-t(x-A)y\)& \(tAy\) & \((1-t)(x-Ay)\)\\
+\(A\ge x\), row 8 & \(xB-t(A-x)(1-y)\)& \(txy-t(A-x)(1-y)\)& \((1-t)A(1-y)\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Hence \(0<\Delta\le\min\{xB,tAy,txy\}\), so \(x,a>0\).
+Set \(s=\sqrt{\Delta/(tx)}\). Then
+\[
+    ts^2\le c(1-y),\quad xs^2\le Ay,\quad s^2\le y<1 .
+\]
+In particular \((1-s^2)(c+t)\ge t\), so \((1-s^2)H\ge ty\).
+In both cases we will show
+\[
+                       (1-s^2)S\ge tx(1+s)^2 . \tag{6}
+\]
+
+\topic{When \(A\le x\)}
+The last column gives \(txs^2\le(1-t)x(1-s^2)\), so
+\(t\le1-s^2\). Also \((1+a)(1-x)\le1\), giving
+\((1+a)xs^2\le ay\). Since \(F=x(1+a)\),
+\[
+    (1-s^2)S\ge t[x(1+a)+y]\ge tx(1+s)^2 ,
+\]
+where the last step uses \((a-s)^2\ge0\).
+
+\topic{When \(A\ge x\)}
+Now \(F=a,\ 1-x>0\). Add \(tx(1-s^2)\le tA(1-s^2)\)
+to \(txs^2\le(1-t)A(1-s^2)\). This yields
+\(tx\le(1-x)(1-s^2)F\). Consequently
+\[
+ (1-x)(1-s^2)S\ge t[x+(1-x)y]\ge tx(1-x)(1+s)^2
+\]
+by \(y\ge s^2\) and \((x-(1-x)s)^2\ge0\). This proves (6).
+Finally,
+\[
+ \frac{\Delta}{S}\le\frac{s^2(1-s)}{1+s}\le q^5,\qquad
+ q^5(1+s)-s^2(1-s)=(s-q)^2(s+2q-1)\ge0 .
+\]
+The example in Section 9 has \(s=q\) and \(S=D\).\finish
+
+\newpage
+\parthead{13}{Relation to earlier work}
+\topic{The screening model}
+Armstrong and Rochet \cite[Section 2]{AR} study four correlated
+types and two activities, allowing the activities to be probabilities.
+Our unrestricted binary problem specializes that framework to linear
+valuations, zero costs and a revenue objective. For a low value \(a\),
+unit gap and rent penalty \(\zeta\), their one-activity maximization
+becomes \(\max_{q\in[0,1]}(a-\zeta)q=(a-\zeta)_+\), which has a kink.
+Section 3 works directly with allocation constraints. The two maxima
+in Theorem 2 include absent types and ties.
+
+\topic{Two types versus two values per good}
+Pycia \cite[Ch.~3, Sections 4 and 6]{P} solves the two-vector problem
+with many attributes and gives the sharp \(9/8\) ratio. Haghpanah and
+Siegel \cite[Section 5.2]{HS} derive the equalizing lottery used in
+Section 6. With equal probabilities on \((8,1)\) and \((3,3)\), row 7
+earns \(33/5\) and row 8 earns \(6\). Adding \((3,1)\) as a third
+equally likely type reverses the ranking in Example 4. More generally,
+the compression in Section 10 transfers Pycia's bound to row 7.
+The larger constant in Theorem 7 comes from row 8, which collects a
+payment from the low-low type.
+
+There are also precedents for the geometry in Theorem 6. Hart and Reny
+\cite[Example 3 and Proposition 11]{HR} use two axis types and one
+interior type to exhibit an optimal lottery. In Theorem 6 the two
+interior types have the same total value but different rankings of
+the singleton offers. Removing any one type restores deterministic
+optimality for \emph{every} choice of the remaining probabilities.
+The example establishes a lower bound on witness size. It gives no
+universal upper bound on arbitrary finite domains.
+
+\topic{The denominator matters}
+Hart and Nisan \cite[equation (1)]{HNC} show that with unrestricted
+correlated values no finite factor controls \(R/D\), even for two goods.
+Theorem 7 restricts the coordinate supports and permits arbitrary
+dependence. With independence, Babaioff, Nisan and Rubinstein
+\cite[Theorem 1.3]{BNR} bound deterministic revenue relative to separate
+sales. Giannakopoulos and Hahn \cite{GH} compare unrestricted revenue to
+the better of separate sales and bundling for general independent
+items. Theorem 8 determines the sharp factor for this last comparison
+on two binary marginals. It gives the same sharp factor against the
+larger class of all deterministic menus.
+
+\topic{Scope}
+Our buyer is additive and risk neutral. The payoff to the seller is
+expected revenue. Exact attainment uses the stated convention for
+indifference. The results leave open the analogous constants on larger
+finite coordinate sets, and whether every unsafe finite domain
+contains an unsafe subset of at most four types.
+
+\newpage
+\parthead{14}{Formal verification and contributions}
+The finite statements in \Lean{lean/Challenge.lean} quantify over
+linearly ordered fields. Laws are lists of nonnegative weights.
+Winners are truthful on the whole plane and resolve ties for the seller.
+Competitors need only meet the constraints at positive atoms.
+The real specification in \Lean{analysis/RealChallenge.lean} includes
+the five finite targets and adds the sharp comparisons. Each specification
+is independent of its solution.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Theorem 1 & \Lean{Support.classification}\\
+Theorem 2 & \Lean{Support.Binary.exact\_binary}\\
+Corollary 3 & \Lean{Support.Binary.universal\_binary}\\
+Corollary 5 & \Lean{Support.Binary.universal\_product}\\
+Theorem 6 & \Lean{Support.FourTypes.four\_are\_necessary}\\
+Theorem 7 & \Lean{Sharp.sharp\_correlated}\\
+Theorem 8, deterministic menus & \Lean{Sharp.sharp\_independent}\\
+Theorem 8, separate or bundled & \Lean{Sharp.simple\_sharp}\\
+All posted prices, Section 9 & \Lean{Sharp.simple\_optimal}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Lean proves the existence of both algebraic parameters, rational bounds
+on both factors and attainment with positive revenue at unit mass.
+The simpler benchmark is maximized over real prices. The proofs also
+check the normalized optima and gain in Example 4 and the equivalence of the product criterion on weights
+with the marginal identities at positive mass. Rescaling, relabeling,
+the extension to arbitrary laws in Section 1, the minimality argument
+in Section 7 and uniqueness of the specified roots are paper deductions.
 
 \topic{Contributions}
-Kavish Garg commissioned the investigation, requested formal verification
-and maintains the Lean development. OpenAI Codex agents using GPT-6.3
-Astra developed the arguments, wrote the Lean proofs and manuscript,
-searched the literature and performed internal checks. Priority remains
-unconfirmed.
-
+Kavish Garg directed the investigation and maintains the formalization.
+OpenAI Codex agents, including GPT-6.3 Astra in the original development,
+derived the results, wrote the manuscript and Lean proofs, searched for
+prior work and conducted internal checks. Verification establishes the
+formal statements. Priority and significance remain for external review.
 \begingroup\footnotesize
 \renewcommand{\refname}{\sffamily\large\color{navy}References}
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \setlength{\itemsep}{1pt}\raggedright
 \bibitem{AR} M.~Armstrong and J.-C.~Rochet.
 \href{https://doi.org/10.1016/S0014-2921(98)00108-1}{Multi-dimensional screening: A user's guide}.
 \emph{European Economic Review} 43 (1999), 959--979.
+\bibitem{BNR} M.~Babaioff, N.~Nisan and A.~Rubinstein.
+Optimal Deterministic Mechanisms for an Additive Buyer. \arxivref{1804.06867}.
+\bibitem{GH} Y.~Giannakopoulos and J.~Hahn.
+On the Power of Determinism in Multi-Item Auctions. \arxivref{2609.35711}.
+\bibitem{HNC} S.~Hart and N.~Nisan.
+Selling Multiple Correlated Goods: Revenue Maximization and Menu-Size Complexity.
+\arxivref{1304.6116v3}.
 \bibitem{DDT} C.~Daskalakis, A.~Deckelbaum and C.~Tzamos.
 The Complexity of Optimal Mechanism Design. \arxivref{1211.1703v2}.
 \bibitem{HS} N.~Haghpanah and R.~Siegel.
@@ -562,13 +897,13 @@ Working paper, May 22, 2025.
 \bibitem{HN} S.~Hart and N.~Nisan. Approximate Revenue Maximization with Multiple Items.
 \arxivref{1204.1846v3}.
 \bibitem{HR} S.~Hart and P.~J.~Reny.
-\href{https://www.ma.huji.ac.il/hart/papers/monot-m.pdf}{Maximal revenue with multiple goods: Nonmonotonicity and other observations}.
+\href{https://doi.org/10.3982/TE1517}{Maximal revenue with multiple goods: Nonmonotonicity and other observations}.
 \emph{Theoretical Economics} 10 (2015), 893--922.
 \bibitem{LLW} B.~Liu, Z.~Liu and Z.~Wang. Optimal Multi-Item Auctions with I.I.D. Values.
 \arxivref{2610.11051v2}.
 \bibitem{P} M.~Pycia.
 \href{https://dspace.mit.edu/entities/publication/ab07dd4b-2536-444a-9b32-cd88567127cf}{Essays on Economic Design and Coalition Formation}.
-PhD thesis, MIT, 2006.
+PhD thesis, MIT, 2006, Ch.~3, Theorem 6.1, pp.~98--99.
 \end{thebibliography}
 \endgroup
 \end{document}

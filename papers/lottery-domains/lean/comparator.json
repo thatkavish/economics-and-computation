@@ -5,7 +5,8 @@
     "Support.classification",
     "Support.Binary.exact_binary",
     "Support.Binary.universal_binary",
-    "Support.Binary.universal_product"
+    "Support.Binary.universal_product",
+    "Support.FourTypes.four_are_necessary"
   ],
   "permitted_axioms": [
     "propext",

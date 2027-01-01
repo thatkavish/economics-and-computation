@@ -13,7 +13,9 @@ project:
     Determinism suffices for every joint law on this rectangle exactly
     when the gaps agree or the longer interval starts at zero. Under
     independence, the criterion becomes equal gaps or either interval
-    starting at zero.
+    starting at zero. A four-point domain outside this family has a
+    strict lottery gain despite deterministic optima for every law
+    after deleting any one type.
   authors: ["Kavish Garg"]
   license: "CC-BY-4.0"
   responsible_maintainers: ["Kavish Garg"]
@@ -28,7 +30,9 @@ sources:
     relationship: formalizes
     note: >-
       The accompanying paper presents the common-set classification,
-      the exact binary revenue formulas and both binary criteria.
+      the exact binary revenue formulas, both binary criteria and a
+      minimal four-type obstruction. The real comparison project covers
+      the sharp bounds in the same paper.
       Priority is unconfirmed.
   - title: "Multi-dimensional screening: A user's guide"
     authors: ["Mark Armstrong", "Jean-Charles Rochet"]
@@ -55,19 +59,23 @@ sources:
   - title: "Maximal revenue with multiple goods: Nonmonotonicity and other observations"
     authors: ["Sergiu Hart", "Philip J. Reny"]
     id: "https://doi.org/10.3982/TE1517"
-    location: "Example 4 and Proposition 12"
+    location: "Examples 3 and 4, Propositions 11 and 12"
     relationship: background
     note: >-
-      Their independent draws on {1,2,4} require randomization.
+      Their axis example uses one interior type and two axis types.
+      Theorem 6 uses two of each and all four deletions. Their independent draws on {1,2,4} require randomization.
       Our common-set counterexamples allow correlated draws.
   - title: "Essays on economic design and coalition formation"
     authors: ["Marek Pycia"]
     id: "https://dspace.mit.edu/entities/publication/ab07dd4b-2536-444a-9b32-cd88567127cf"
-    location: "MIT PhD thesis (2006), chapter 3"
+    location: "MIT PhD thesis (2006), chapter 3, Sections 4 and 6, Theorem 6.1 on pp. 98–99"
     relationship: background
     note: >-
-      The thesis abstract identifies earlier work on screening two
-      types. This is historical context only.
+      Pycia solves two-vector screening with many attributes and gives
+      the sharp 9/8 ratio there. The proof in Section 10 reduces lottery
+      row 7 to this result and gives a direct calculation, which is also
+      the route taken in Lean. The 12.5 percent magnitude in Theorem 6
+      has precedent. Its deletion property is the point of the example.
   - title: "Screening Two Types"
     authors: ["Nima Haghpanah", "Ron Siegel"]
     id: "https://economics.yale.edu/sites/default/files/2025-10/twotypes-2.pdf"
@@ -97,15 +105,16 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    The four comparison targets are the common-set classification with
+    The five comparison targets are the common-set classification with
     strict witnesses, the exact deterministic and unrestricted revenue
-    formulas on normalized binary rectangles, and the deterministic
-    criteria for arbitrary joint laws and product laws. The Lean model uses
+    formulas on normalized binary rectangles, the deterministic
+    criteria for arbitrary joint laws and product laws, and all four
+    triple claims together with both four-type optima. The Lean model uses
     finite nonnegative weights over a linearly ordered field. The
     fifteen-percent example and the algebraic equivalence between zero
     determinant and the four marginal identities are proved and replayed
     as auxiliary results.
-    The independent reference Challenge.lean has four deliberate proof
+    The independent reference Challenge.lean has five deliberate proof
     holes and no proof imports it.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -113,7 +122,7 @@ status:
 automation:
   methods:
     - method: agent
-      models: ["GPT-6.3 Astra"]
+      models: ["GPT-6.3 Astra", "OpenAI Codex (extension, exact model identifier unrecorded)"]
       framework: "Codex"
       tool_setup: "Lean 4.36.0 with Std, Lean kernel replay, con-ron, Nanoda and Comparator."
       cost:
@@ -124,6 +133,7 @@ automation:
         Classify common value sets and test necessity on small supports.
         Derive and formally verify the binary revenue maxima, the
         criteria across joint and product laws and a worked example.
+        Prove both optima and every deletion in the four-type example.
   spend_usd: "not tracked"
   notes: >-
     Kavish Garg commissioned the mechanism-design investigation,
@@ -145,7 +155,7 @@ fidelity:
     independence at positive mass. The all-zero table satisfies that
     identity and every weighted revenue is then zero. The paper deduces
     that three atoms can be necessary and computes an explicit product
-    revenue gap. These are outside the four comparison targets.
+    revenue gap. Those two deductions are outside the comparison targets.
     Normalizing the larger binary
     gap to one, relabeling the goods and interpreting the finite-law result
     for general real probability laws are informal steps.
@@ -155,7 +165,7 @@ review:
   notes: >-
     Internal checks included kernel replay, comparison of prebuilt exports,
     rational specializations and tests that deliberately changed the binary
-    formula and both criteria. No external human review or priority determination
+    formula, both criteria and the deletion claims. No external human review or priority determination
     is claimed.
 alignment:
   namespace: Support
@@ -190,6 +200,14 @@ alignment:
         gives the criterion a = 0 or c = 0 or t = 1. The proof compares
         rows 1 and 3 with the two lottery rows when c = 0 and uses the
         product weights (t,at,c,ac) for necessity.
+    - source: "Theorem 6, a minimal obstruction"
+      lean: "Support.FourTypes.four_are_necessary"
+      module: "Support.FourTypes"
+      status: proved
+      note: >-
+        Any finite nonnegative law on any of the four triples has a
+        deterministic optimum. Weights 2,2,1,1 on the four types give
+        optimal totals 8 and 9. The proof uses finite-menu completions.
 acknowledgements: >-
   The cited work supplies context on binary screening, deterministic sales
   and two-type lotteries. Lean and its standard library support the proofs.

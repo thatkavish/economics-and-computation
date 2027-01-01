@@ -1,0 +1,20 @@
+{
+  "challenge_module": "RealChallenge",
+  "solution_module": "Sharp",
+  "theorem_names": [
+    "Support.classification",
+    "Support.Binary.exact_binary",
+    "Support.Binary.universal_binary",
+    "Support.Binary.universal_product",
+    "Support.FourTypes.four_are_necessary",
+    "Sharp.sharp_correlated",
+    "Sharp.sharp_independent",
+    "Sharp.simple_sharp",
+    "Sharp.simple_optimal"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

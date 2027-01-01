@@ -1,6 +1,6 @@
 # When Do Two Goods Require Lotteries?
 
-[Paper](../paper/main.pdf) · [Four reference statements](Challenge.lean) · [Proof entry point](Support.lean) · [Sources and attribution](formalization.yaml)
+[Paper](../paper/main.pdf) · [Five reference statements](Challenge.lean) · [Proof entry point](Support.lean) · [Sources and attribution](formalization.yaml)
 
 The seller knows a joint distribution of values for two goods. A single risk-neutral buyer has additive values and may walk away. The question is which sets of possible values guarantee that some deterministic auction earns as much as any randomized auction, for **each** law. The seller may tailor the auction to the law.
 
@@ -14,10 +14,11 @@ Lean 4.36.0 and its standard library suffice. The statements use a linearly orde
 | Theorem 2 | [Support.Binary.exact_binary](Support/Binary.lean) | On {a,a+1} × {c,c+t} with nonnegative a and c and 0 < t ≤ 1, six payment vectors give the exact deterministic optimum. Including two more gives the unrestricted optimum. |
 | Corollary 3 | [Support.Binary.universal_binary](Support.lean) | A deterministic optimum exists for every joint law on this rectangle exactly if a = 0 or t = 1. |
 | Corollary 5 | [Support.Binary.universal_product](Support.lean) | For every product law on that rectangle a deterministic optimum exists exactly if a = 0, c = 0 or t = 1. |
+| Theorem 6 | [Support.FourTypes.four_are_necessary](Support/FourTypes.lean) | All four triples are safe under every law, but weights (2,2,1,1) on all four points give optimal totals 8 and 9. |
 
 [Example 4](Support/Binary/Example.lean) is a further corollary checked by the local replay. At a = 3/5, c = 1/5 and t = 2/5, put probability 1/3 on each corner except the high-high one. The proof of `Support.Binary.fifteen_percent` establishes both optimal revenues, 4/5 and 23/25, and the 15% gain. Multiplying prices and values by five gives the opening example in the paper.
 
-The [reference module](Challenge.lean) imports only Std. Its four intentional proof holes define the [Comparator targets](comparator.json). Each has a proof with the same name and type in the solution. The solution imports no reference file.
+The [reference module](Challenge.lean) imports only Std. Its five intentional proof holes define the [Comparator targets](comparator.json). Each has a proof with the same name and type in the solution. The solution imports no reference file.
 
 ## Economics and scope
 
@@ -46,7 +47,7 @@ The two binary criteria differ when $a>0$, $c=0$ and $t<1$. [Check.lean](Check.l
 3. The binary [incentive reduction](Support/Binary/Reduce.lean) and [vertex argument](Support/Binary/Wedge.lean) yield the [two upper bounds](Support/Binary/Upper.lean). [Implementation](Support/Binary/Implement.lean) constructs feasible menus. If a = 0 or t = 1 the lottery rows repeat deterministic entries. Otherwise the weights (0,2a,1,0) give a strict gain from the first lottery row.
 4. For product laws, Corollary 3 handles $a=0$ or $t=1$. When $c=0$, the paper uses the [marginal mechanism argument of Hart and Nisan, Lemma 8](https://arxiv.org/pdf/1204.1846v3#page=19). The Lean proof in [Support.lean](Support.lean) compares the table scores directly. The determinant identity makes the two comparisons $I$ versus $aL$ and $E$ versus $aJ$ agree weakly, without conditioning on a zero-mass event. For each lottery row, either row 1 or row 3 does at least as well. If both low values are positive and $t<1$, the product weights $(t,at,c,ac)$ make row 7 strictly better than every deterministic row.
 
-The proof of Theorem 1 gives a counterexample with at most three atoms when determinism fails. The argument in the paper that three can be necessary is a further deduction from Corollary 3. The formal statements do not assert the necessity of three atoms or the exact size of the product-law gain.
+The proof of Theorem 1 gives a counterexample with at most three atoms when determinism fails. The argument in the paper that three can be necessary is a further deduction from Corollary 3. The product-law example in Section 4 is a paper deduction. The [integrated real project](../analysis/README.md) proves the sharp worst-case product and correlated bounds over all binary rectangles.
 
 ## Reproduction
 
@@ -56,6 +57,6 @@ Run from this directory in a trusted checkout with Python 3 and the pinned Lean 
 sh check-local.sh
 ~~~
 
-This builds the declarations, checks [specializations and axiom dependencies](Check.lean), and invokes [four negative controls](controls.py). Lean must reject replacing the disjunction in Corollary 3 by a conjunction, dropping the lottery rows from Theorem 2, removing independence from Corollary 5 or dropping its c = 0 case. Lean, Nanoda and con-ron replay the four main results, the marginal identities and Example 4. To repeat the checks from fresh source files in a temporary directory, run `python3 -B rebuild.py`.
+This builds the declarations, checks [specializations and axiom dependencies](Check.lean), and invokes [six negative controls](controls.py). Lean must reject replacing the disjunction in Corollary 3 by a conjunction, dropping the lottery rows from Theorem 2, removing independence from Corollary 5 dropping its c = 0 case, changing the four-type unrestricted optimum or duplicating one triple to omit another. Lean, Nanoda and con-ron replay the five main results, the marginal identities and Example 4. To repeat the checks from fresh source files in a temporary directory, run `python3 -B rebuild.py`.
 
-On Linux with bubblewrap and user namespaces enabled, also run `sh check-linux.sh` for sandboxed source comparison of the four configured statements. The kernel replays alone do not establish agreement with the economic interpretation or priority.
+On Linux with bubblewrap and user namespaces enabled, also run `sh check-linux.sh` for sandboxed source comparison of the five configured statements. The kernel replays alone do not establish agreement with the economic interpretation or priority.

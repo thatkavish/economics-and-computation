@@ -14,4 +14,4 @@ with tempfile.TemporaryDirectory(dir=base/'.lake') as d:
     env.pop('LEAN_PATH',None)
     env['TMPDIR']=str(tmp)
     subprocess.run(['sh','check-local.sh'],cwd=tmp,env=env,check=True)
-print('Fresh source replay passed. Four holes belong to the standalone reference module.')
+print('Fresh source replay passed. Five holes belong to the standalone reference module.')

@@ -51,17 +51,43 @@ jobs:
       - name: Compare the two public statements in a Linux sandbox
         working-directory: papers/stable-menus/lean
         run: sh check-linux.sh
+      - name: Fetch the pinned Mathlib modules for the real statements
+        working-directory: papers/stable-menus/analysis
+        run: sh cache.sh
+      - name: Check real statements, compare exports and replay the proofs
+        working-directory: papers/stable-menus/analysis
+        run: sh check.sh --external
+      - name: Confirm the build left tracked files unchanged
+        run: git diff --exit-code
+  lottery_proof:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
+        with:
+          lake-package-directory: papers/lottery-domains/lean
+          auto-config: false
+          build: true
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
       - name: Replay the lottery proofs and run negative controls
         working-directory: papers/lottery-domains/lean
         run: sh check-local.sh
       - name: Compare the lottery statements in a Linux sandbox
         working-directory: papers/lottery-domains/lean
         run: sh check-linux.sh
-      - name: Fetch the pinned Mathlib modules for the real statements
-        working-directory: papers/stable-menus/analysis
+      - name: Fetch Mathlib for the sharp revenue bounds
+        working-directory: papers/lottery-domains/analysis
         run: sh cache.sh
-      - name: Check real statements, compare exports and replay the proofs
-        working-directory: papers/stable-menus/analysis
+      - name: Compare the lottery bounds and replay the proofs
+        working-directory: papers/lottery-domains/analysis
         run: sh check.sh --external
       - name: Confirm the build left tracked files unchanged
         run: git diff --exit-code

@@ -8,7 +8,7 @@ config=json.loads(Path("comparator.json").read_text())
 proof_files=[Path("Support.lean"), *Path("Support").rglob("*.lean")]
 def require(ok,msg):
     if not ok: raise ValueError(msg)
-require(challenge.count("  sorry\n")==4,"expected exactly four reference holes")
+require(challenge.count("  sorry\n")==5,"expected exactly five reference holes")
 require(challenge.startswith("module\npublic import Std\n"),"expected Std-only reference")
 require(len(challenge.encode())<=102400 and len(challenge.splitlines())<=1000,"reference too long")
 for p in proof_files:
@@ -18,7 +18,8 @@ for p in proof_files:
     require(not re.search(r"\b(?:sorry|admit|axiom|unsafe|native_decide|sorryAx|Challenge)\b",s),str(p))
 require(config["permitted_axioms"]==["propext","Classical.choice","Quot.sound"],"axiom list")
 require(config["theorem_names"]==["Support.classification","Support.Binary.exact_binary",
-        "Support.Binary.universal_binary","Support.Binary.universal_product"],"theorem list")
+        "Support.Binary.universal_binary","Support.Binary.universal_product",
+        "Support.FourTypes.four_are_necessary"],"theorem list")
 print("Checked module headers, sizes, reference holes and configured scope.",flush=True)
 prologue="""import Support
 namespace Support.Binary
@@ -47,3 +48,9 @@ verify(catalogue,"mix a c t ++ det a c t","det a c t")
 product="example "+challenge.split("theorem universal_product ")[1].split(":= by")[0]+":= universal_product a c t ha hc ht ht'\n"
 verify(product,"w.l * w.e = w.i * w.j → ","")
 verify(product,"a = 0 ∨ c = 0 ∨ t = 1","a = 0 ∨ t = 1")
+
+# The theorem must include every deletion as well as both exact optima.
+prologue += "open Support.FourTypes\n"
+four="example "+challenge.split("theorem four_are_necessary ")[1].split(":= by")[0]+":= @Support.FourTypes.four_are_necessary K _ _ _ _ _ _\n"
+verify(four,"Optimum false (exampleLaw K) 9","Optimum false (exampleLaw K) 8")
+verify(four,"Safe3 (B K) (H K) (L K)","Safe3 (A K) (H K) (L K)")

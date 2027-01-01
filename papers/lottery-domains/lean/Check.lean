@@ -104,3 +104,6 @@ example : ∃ d, Winner (Binary.μ (1:Rat) 0 (1/2) ⟨0,0,0,0⟩) d := by
     (by decide +kernel) (by decide +kernel)).mpr (.inr (.inl rfl))
   · unfold Binary.valid; decide +kernel
   · decide +kernel
+
+#check @Support.FourTypes.four_are_necessary
+#print axioms Support.FourTypes.four_are_necessary

@@ -162,3 +162,39 @@ theorem universal_product (a c t : K) (ha : 0 ≤ a) (hc : 0 ≤ c)
   sorry
 
 end Support.Binary
+
+namespace Support.Binary
+open Lean Grind Std
+variable {K : Type} [Field K] [LE K] [LT K] [IsLinearOrder K] [LawfulOrderLT K] [OrderedRing K]
+
+def Optimum (pure : Bool) (ν : Law K) (r : K) : Prop :=
+  (∃ m, Permitted pure (plane K) m ∧ SellerTies m ∧ revenue ν m = r) ∧
+  ∀ d, Permitted pure (active ν) d → revenue ν d ≤ r
+end Support.Binary
+
+namespace Support.FourTypes
+open Lean Grind Std
+variable {K : Type} [Field K] [LE K] [LT K] [IsLinearOrder K] [LawfulOrderLT K] [OrderedRing K]
+
+/-- Every finite law on the designated triple admits a deterministic winner. -/
+def Safe3 (x y z : Val K) : Prop :=
+  ∀ μ : Law K, (∀ r ∈ μ, 0 ≤ r.2 ∧ (r.1 = x ∨ r.1 = y ∨ r.1 = z)) →
+    ∃ d, Winner μ d
+
+abbrev A (K : Type) [Field K] : Val K := (1,0)
+abbrev B (K : Type) [Field K] : Val K := (0,1)
+abbrev H (K : Type) [Field K] : Val K := (2,2)
+abbrev L (K : Type) [Field K] : Val K := (1,3)
+
+def exampleLaw (K : Type) [Field K] : Law K :=
+  [(A K,2),(B K,2),(H K,1),(L K,1)]
+
+/-- Four points about which every three-point restriction is misleading. -/
+theorem four_are_necessary :
+    Safe3 (A K) (B K) (H K) ∧ Safe3 (A K) (B K) (L K) ∧
+    Safe3 (A K) (H K) (L K) ∧ Safe3 (B K) (H K) (L K) ∧
+    Binary.Optimum true (exampleLaw K) 8 ∧ Binary.Optimum false (exampleLaw K) 9 ∧
+    (8 : K) < 9 := by
+  sorry
+
+end Support.FourTypes

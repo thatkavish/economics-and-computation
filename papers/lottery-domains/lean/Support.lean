@@ -3,6 +3,7 @@ public import Support.Positive
 public import Support.Negative
 public import Support.Binary
 public import Support.Binary.Example
+public import Support.FourTypes
 
 /-!
 # Common support theorem
