@@ -1,4 +1,4 @@
-name: Check stable menus
+name: Check economics papers
 on:
   push:
   pull_request:
@@ -23,6 +23,10 @@ jobs:
         run: sh papers/stable-menus/build-paper.sh
       - name: Check numerical examples
         run: python3 -B papers/stable-menus/examples.py
+      - name: Build the lottery manuscript and source ZIP
+        run: sh papers/lottery-domains/build-paper.sh
+      - name: Check the binary revenue table and menus
+        run: python3 -B papers/lottery-domains/examples.py
   proof:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
@@ -46,6 +50,12 @@ jobs:
           sudo apt-get install -y bubblewrap
       - name: Compare the two public statements in a Linux sandbox
         working-directory: papers/stable-menus/lean
+        run: sh check-linux.sh
+      - name: Replay the lottery proofs and run negative controls
+        working-directory: papers/lottery-domains/lean
+        run: sh check-local.sh
+      - name: Compare the lottery statements in a Linux sandbox
+        working-directory: papers/lottery-domains/lean
         run: sh check-linux.sh
       - name: Fetch the pinned Mathlib modules for the real statements
         working-directory: papers/stable-menus/analysis

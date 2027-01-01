@@ -12,6 +12,14 @@ Choosing one committee and closing underused services gives a sufficient ratio o
 
 The [proof guide](papers/stable-menus/analysis/README.md) maps the two headline theorems and their supporting claims to Lean. The real analysis project imports the [finite development](papers/stable-menus/lean/STATEMENTS.md). The paper documents the role of AI in the research. The repository makes no claim of external peer review.
 
+## When do two goods require lotteries?
+
+**[Read the paper](papers/lottery-domains/paper/main.pdf)** · [TeX source](papers/lottery-domains/paper/main.tex) · [Lean statements](papers/lottery-domains/lean/Challenge.lean) · [Try a distribution](papers/lottery-domains/README.md)
+
+Suppose a buyer values two goods at $(3,1)$, $(8,1)$ or $(3,3)$ with equal probability. The best deterministic offer earns 4. Adding a chance of receiving just the first good raises expected revenue to 4.6. Which sets of possible values guarantee that a seller can always do as well with a deterministic offer?
+
+We classify common value sets, identify the effect of independence when each good has two possible values, and give an eight-row table for optimal revenue. The [calculator](papers/lottery-domains/examples.py) uses the table to display an optimal menu and the gain from lotteries.
+
 ## Contact and reuse
 
 Kavish Garg commissioned the investigation, requested formal verification and maintains the Lean development. Codex agents selected the specific problem, developed the mathematical arguments, wrote the proofs and manuscript, and performed internal checks. For questions or corrections, open a GitHub issue with the paper title and the relevant page or theorem.

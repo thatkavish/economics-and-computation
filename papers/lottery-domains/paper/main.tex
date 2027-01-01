@@ -1,0 +1,574 @@
+% Self-contained pdfLaTeX source. Compile with shell escape disabled.
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[11pt,letterpaper]{article}
+% Avoid machine-specific PDF identifiers and optional path metadata.
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1.03in,bottom=1.00in,
+ headheight=15pt,headsep=18pt,footskip=31pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor}
+\definecolor{navy}{HTML}{132E44}
+\definecolor{sea}{HTML}{006959}
+\definecolor{grey}{HTML}{43596A}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea]{hyperref}
+\newcommand{\PaperAuthor}{Kavish Garg}
+\newcommand{\PaperContact}{\href{https://github.com/thatkavish}{github.com/thatkavish}}
+\newcommand{\PaperTitle}{When Do Two Goods Require Lotteries?}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={\PaperAuthor},
+ pdfsubject={Multidimensional screening, optimal auctions and mechanism design}}
+\makeatletter
+\newcommand{\headtext}{\sffamily\footnotesize\color{grey}When Do Two Goods Require Lotteries?}
+\def\ps@paper{\def\@oddhead{\headtext\hfil\textcolor{sea}{\sffamily\footnotesize\rightmark}}\let\@evenhead\@oddhead
+ \def\@oddfoot{\hfil{\sffamily\small\color{grey}\thepage}}\let\@evenfoot\@oddfoot}
+\newcommand{\byline}{{\large\PaperAuthor}\quad{\small\sffamily\PaperContact}\quad{\small\sffamily\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}}
+\makeatother
+\pagestyle{paper}
+\linespread{1.055}\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom
+\newcommand{\parthead}[2]{\par\markright{#2}\noindent
+ {\Large\sffamily\bfseries\color{navy}\textcolor{sea}{#1}\quad #2}\par\medskip\noindent\ignorespaces}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{\color{navy}#1.}\enspace\ignorespaces}
+\newcommand{\stmt}[1]{\par\medskip\noindent\textbf{\color{sea}#1.}\enspace\ignorespaces}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Lean}[1]{{\small\texttt{#1}}}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\finish}{\unskip\nobreak\hfill\(\square\)}
+\begin{document}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\thispagestyle{plain}
+\noindent{\color{sea}\rule{\linewidth}{1.1pt}}\par
+\vspace{5pt}
+\noindent{\sffamily\bfseries\color{navy}\fontsize{23}{26}\selectfont
+ \PaperTitle\par}
+\vspace{10pt}
+\noindent\byline\hfill{\small\sffamily\color{grey}January 2027}\par
+\vspace{9pt}
+\begingroup\small
+\noindent\textbf{\color{sea}Abstract.}
+A seller has two goods and one additive buyer. Which sets of possible values
+guarantee a deterministic revenue maximizer for every joint distribution?
+When both values come from the same set, the answer is any set of at most
+two numbers and exactly one family of triples, \(\{0,d,2d\}\) with \(d>0\).
+Every failure has a witness on at most three valuation pairs, and three
+can be necessary. When each good has two possible values, six
+payment vectors determine optimal deterministic revenue. Two more give
+the unrestricted optimum. The two optima agree for every law exactly
+when the gaps agree or the longer interval starts at zero. Under
+independence, either interval starting at zero suffices. We formalize
+the finite-law classification, formulas and both binary criteria in Lean.\par
+\endgroup
+\bigskip
+\parthead{1}{How much can a lottery add?}
+Suppose a buyer values two goods at \((3,1)\), \((8,1)\) or \((3,3)\), each
+with probability \(1/3\). Selling the pair for \(4\) earns \(4\), the best
+any deterministic mechanism can do. Raise the price to \(6\) and add a
+\(60\%\) chance of the first good alone at a price of \(1.80\). The first
+type buys that chance. The other two buy the pair. Expected revenue rises
+to \(4.60\), a gain of \(15\%\).
+
+The lottery lets the seller collect money from the low type while limiting
+the discount the other types can obtain by imitating it. We will prove
+both optima and ask when such a gain is possible, even if we can choose
+the probabilities and correlation freely.
+
+\topic{Model}
+One risk-neutral buyer has nonnegative additive values \(v=(v_1,v_2)\)
+for two distinct goods. The seller may withhold either at no cost.
+A report \(v\) buys allocation probabilities \(q(v)\in[0,1]^2\) at expected
+payment \(p(v)\). Utility is \(u(v)=v\cdot q(v)-p(v)\). Participation and
+truthfulness require, for all supported \(v,z\),
+\[
+             u(v)\ge0,\qquad u(v)\ge u(z)+(v-z)\cdot q(z).
+\]
+A deterministic allocation uses only zeros and ones. We allow the seller
+to choose the largest payment among utility maximizers, including free exit.
+
+\stmt{Theorem 1 (common value sets)}
+Let \(S\subseteq[0,\infty)\). Every finitely supported joint law on
+\(S\times S\) has a deterministic revenue maximizer if and only if
+\[
+           |S|\le2 \quad\text{or}\quad S=\{0,d,2d\}\quad(d>0).
+\]
+Otherwise some law on at most three pairs gives a strict gain from lotteries.
+
+The seller can choose a different menu for each law. The classification also
+holds over arbitrary probability laws, since the positive cases have finite
+domains and the counterexamples have finite support.
+
+\topic{Starting point}
+Hart and Nisan \cite[Example 3]{HN} give a deterministic optimum for
+uniform independent values in \(\{0,1,2\}\). Hart and Reny
+\cite[Example 4 and Proposition 12]{HR} exhibit a law on \(\{1,2,4\}\)
+requiring lotteries even with i.i.d.\ draws. Theorem 1 singles out the
+first triple, up to scale, by asking what survives \emph{every} joint law.
+
+\newpage
+\parthead{2}{The exact price of determinism on a binary rectangle}
+Suppose each good has two possible values. Put the good with the larger
+gap first and divide all values and prices by that gap. The four types are
+\[
+  L=(a,c),\quad I=(a+1,c),\quad J=(a,c+t),\quad E=(a+1,c+t),
+\]
+where \(a,c\ge0\) and \(0<t\le1\). Scaling multiplies both sides of every
+incentive inequality by the same positive factor. Give the types weights
+\(w=(w_L,w_I,w_J,w_E)\ge0\), allowing zeros. With unit total weight, weighted
+revenue is expected revenue. Otherwise divide by the total when positive.
+
+\stmt{Theorem 2 (exact binary revenues)}
+Let \(p^r\) denote the four payments in row \(r\) below. The optimal
+deterministic and unrestricted weighted revenues are respectively
+\[
+ D=\max_{1\le r\le6} w\cdot p^r,\qquad
+ R=\max_{1\le r\le8} w\cdot p^r.
+\]
+Each maximum is attained by the indicated menu of a maximizing row.
+\begin{center}
+\begingroup\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlcccc@{}}
+\toprule
+Row & Menu besides free exit & \(p_L\) & \(p_I\) & \(p_J\) & \(p_E\)\\
+\midrule
+1 & Separate high prices & \(0\) & \(a+1\) & \(c+t\) & \(a+c+1+t\)\\
+2 & Pair only & \(a+c\) & \(a+c\) & \(a+c\) & \(a+c\)\\
+3 & First good or pair & \(a\) & \(a\) & \(a+c+t\) & \(a+c+t\)\\
+4 & Second good or pair & \(c\) & \(a+c+1\) & \(c\) & \(a+c+1\)\\
+5 & Second good or pair & \(0\) & \(a+c+1\) & \(c+t\) & \(a+c+1\)\\
+6 & Pair only & \(0\) & \(a+c+t\) & \(a+c+t\) & \(a+c+t\)\\
+\midrule
+7 & \((t,1)\) or pair & \(0\) & \(a+c+1\) & \(c+t+at\) & \(a+c+1\)\\
+8 & \((1-t,0)\) or pair & \(a(1-t)\) & \(a+c+t\) & \(a+c+t\) & \(a+c+t\)\\
+\bottomrule
+\end{tabular*}
+\endgroup
+\end{center}
+The pair costs \(p_E\). In rows 3--5 the singleton costs the entry for its
+buyer (\(L\) in rows 3 and 4, \(J\) in row 5). The lottery costs \(p_J\) in row 7 and
+\(p_L\) in row 8. Each entry is the payment from a
+utility-maximizing choice. Resolving ties for the seller can raise a payment
+in a particular row. The maxima above already account for this possibility.
+
+\stmt{Corollary 3 (all binary laws)}
+For fixed \(a,c,t\), the equality \(D=R\) holds for every joint law
+precisely when \(a=0\) or \(t=1\).
+
+\textbf{Proof.} If \(a=0\), rows 7 and 8 duplicate rows 5 and 6. If \(t=1\),
+both duplicate row 6. Otherwise take \(w=(0,2a,1,0)\). Row 5 weakly beats
+each of rows 1--4 by substitution. Row 7 beats rows 5 and 6 by \(at\) and
+\(a(1-t)\) respectively, both strictly positive.\finish
+
+\stmt{Example 4 (the 15\% gain)}
+In the opening example the larger gap is \(5\), so
+\((a,c,t)=(3/5,1/5,2/5)\). The eight scores in the original units are
+\[
+        (11/3,\ 4,\ 4,\ 11/3,\ 4,\ 4,\ 22/5,\ 23/5).
+\]
+Row 8 wins strictly. Type \(I\) gets utility \(3\) from either offer and
+\(J\) gets zero from either. Both pay \(6\) under the tie convention.
+
+\newpage
+\parthead{3}{Why eight rows suffice}
+\textbf{Proof of Theorem 2.}
+Take the outcomes at positive atoms and add free exit. At every report
+choose a utility maximizer, breaking ties for the seller. This gives a rule
+on the entire plane without lowering any original payment or introducing
+a lottery into a deterministic rule. Hence we may check the inequalities
+at all four reports.
+
+\topic{Three parameters}
+Write \(H,T,U\) for the utilities at \(I,J,E\) less \(u(L)\).
+Incentive constraints on the four edges of the rectangle and
+\(E\)'s option to report \(L\) imply
+\[
+\begin{gathered}
+ q_1(L)\le H\le1,\quad t q_2(L)\le T\le t,\quad q_1(L)+t q_2(L)\le U,\\
+ t q_2(I)\le U-H\le t,\qquad q_1(J)\le U-T\le1.
+\end{gathered}
+\]
+Put
+\[
+ x=\max\{q_1(L),U-t\},\quad y=\max\{tq_2(L),U-1\},\quad k=U-x-y .
+\]
+Then \(x\le H,\ y\le T\). Each of the four sums obtained by expanding
+\(x+y\) is at most \(U\), using \(U\le1+t\) for the last. Consequently
+\[
+  0\le k\le t,\qquad 0\le x\le1-k,\qquad 0\le y\le t-k. \tag{1}
+\]
+Write \(b=c/t\). Since \(u(L)\ge0\), the payment bounds are
+\[
+\begin{aligned}
+ p_L&\le ax+by,& p_I&\le a+1+b(y+k)-x,\\
+ p_J&\le a(x+k)+c+t-y,& p_E&\le a+c+1+t-x-y-k .
+\end{aligned} \tag{2}
+\]
+Indeed \(t q_2(I)\le U-H\le y+k\) and \(q_1(J)\le U-T\le x+k\).
+
+\topic{Unrestricted mechanisms}
+For fixed \(k\), the weighted sum in (2) is affine in \(x,y\) and peaks
+at a corner of (1). Each corner moves affinely with \(k\), so one of
+\(k=0,t\) suffices. At zero the corners give rows 1--4. At \(t\) we have
+\(y=0\), and \(x=0,1-t\) give rows 7 and 8.
+
+\topic{Deterministic mechanisms}
+Keep the actual bits \(s=q_1(L)\le x\) and \(r=q_1(J)\le x+k\).
+Replace \(ax\) and \(a(x+k)\) in the bounds for \(L,J\) by \(as,ar\),
+respectively. With the bits fixed the objective is still affine.
+If \(s=1\), then \(x=1\) and \(k=0\). If \(s=0\) and \(r=1\), we restrict
+to the face \(x=1-k\). If both vanish, all of (1) remains available.
+In each case the same endpoint argument applies. At \(k=0\) payments
+are bounded by the original four rows. At \(k=t\) and \(x=1-t\), dropping
+\(L\)'s fractional payment gives row 6 or less. At \(k=t,\ x=0\) with
+\(t<1\), \(r=0\) and the ceiling is row 5. For \(t=1\) row 6 suffices.
+
+\topic{Attainment}
+To check all offers, the utility maxima for \(L,I,J,E\) are
+\[
+\begin{array}{c|cccc}
+\text{Row}&1&2&3&4\\ \hline
+u&(0,0,0,0)&(0,1,t,1+t)&(0,1,0,1)&(0,0,t,t)
+\end{array}
+\]
+and \((0,0,0,t)\) for rows 5 and 7, \((0,1-t,0,1)\) for rows 6 and 8.
+In row 7, for example, both \(I\) and \(J\) value the lottery at its price.
+The pair gives \(I\) zero utility and \(J\) utility \(t-1\). In each row
+the choices underlying the displayed payments reach the maxima.
+Seller-favorable ties and the upper bounds prove attainment.\finish
+
+\newpage
+\parthead{4}{What changes under independence?}
+For two goods with a common pair of values, the gaps agree. Corollary 3
+therefore applies under every dependence structure. When gaps differ, a
+zero low value on the shorter interval also matters if the goods are
+independent.
+
+\stmt{Corollary 5 (product laws)}
+On the normalized rectangle, every product law admits a deterministic
+optimum if and only if \(t=1\) or \(ac=0\).
+
+\textbf{Proof.} Corollary 3 covers \(t=1\) and \(a=0\). If \(c=0\), posting
+\(t\) for the second good extracts its entire expected value. To see why
+separate sales are then optimal, apply the marginal mechanism argument of
+Hart and Nisan \cite[Lemma 8]{HN}. Fix the second value \(z\) and replace
+each payment \(p\) by \(p-zq_2\). The remaining one-good mechanism
+satisfies the same participation and incentive constraints on the first
+coordinate. By independence its value distribution is unchanged.
+
+For a single binary good the low type's allocation probability \(s\)
+bounds its payment by \(as\), while imitation bounds the high payment by
+\(a+1-s\). Averaging gives an affine upper bound in \(s\), attained at an
+endpoint by pricing at \(a\) or \(a+1\). Restoring the original payments
+adds at most the mean of \(z\), as claimed.
+
+Conversely assume \(t<1\) and \(a,c>0\). Choose independent high-value
+probabilities \(a/(a+1)\) and \(c/(c+t)\). For each good the two posted
+prices now tie in expected revenue. The unnormalized weights are
+\[
+               w=(t,at,c,ac),\qquad W=(a+1)(c+t).
+\]
+By substitution the first five rows each score \(V=(a+c)W\). Row 6 scores
+\(V+at(c+t-1)\), and the last two rows each score \(V+atc\).
+The expected gain from the best lottery is therefore
+\[
+                    \frac{at\min\{c,1-t\}}{W}>0.
+\]
+This proves necessity even with all four types present.\finish
+
+\topic{An independent example}
+Take values in \(\{15,40\}\times\{9,24\}\), independently high with
+probability \(3/8\) each. The first five rows earn \(24\) in the original
+units. A menu selling the pair for \(49\) or the second good with a
+\(3/5\) chance of the first for \(33\) earns \(1671/64\). Dividing the gain
+by \(24\) gives \(45/512\), about \(8.8\%\).
+
+\topic{Where dependence matters}
+On \(\{1,2\}\times\{0,1/2\}\) every independent law has a deterministic
+optimum. Yet weights \(2,1\) on just \((2,0),(1,1/2)\) give \(D/3=3/2\)
+and \(R/3=5/3\). Correlation permits the seller to use the second good to
+screen for the first even when a posted price already extracts the entire
+mean value of the second.
+
+\topic{Relation to earlier binary examples}
+Daskalakis, Deckelbaum and Tzamos \cite[p.~5]{DDT} give independent
+uniform values on \(\{1,2\}\times\{1,3\}\). Their menu is row 7 after
+swapping goods and restoring the price units. Liu, Liu and Wang
+\cite[Theorem A]{LLW} establish deterministic optimality for i.i.d.\
+binary values with general numbers of buyers and goods. Corollaries 3
+and 5 fix the market size and vary the joint law on a given rectangle.
+
+\newpage
+\parthead{5}{Why the equally spaced triple works}
+\textbf{Proof of Theorem 1, sufficiency.}
+With one possible value a bundle price extracts full surplus. Two possible
+values give equal gaps in Corollary 3. For the remaining positive case
+rescale to \(S=\{0,1,2\}\) and fill missing reports as in Section 3.
+We will dominate the payments from any truthful mechanism, type by type,
+by a mixture of nine deterministic menus. For any law, one of these menus
+must then earn at least the original revenue.
+
+\topic{The rent constraints}
+For \(i\in\{1,2\}\) and \(j\ne i\), write \(A_i,B_i,D_i\) for the types
+\((1,0),(2,0),(2,1)\) in coordinate order \((i,j)\). Let \(C=(1,1)\)
+and \(E=(2,2)\). Put
+\[
+\begin{gathered}
+ b_i=\min\{1,u(B_i)\},\qquad d_i=\min\{1,u(D_i)\},\qquad
+ e=\min\{2,u(E)\},\\
+ t_i=q_i(C),\qquad T=t_1+t_2.
+\end{gathered}
+\]
+Imitation of \(B_i\) and \(C\) by \(D_i\) gives \(b_i,t_i\le d_i\).
+The two directions of comparison between \(E\) and \(D_i\) give
+\(e-1\le d_i\le e\). Further, \(E\) can imitate \(C\) and so can
+\(B_i\), giving \(T\le e\) and \(t_i-t_j\le b_i\). Thus
+\[
+  0\le b_i\le d_i\le1,\quad
+  T\le\min\{e,d_1+d_2,2d_1+b_2,2d_2+b_1\}. \tag{3}
+\]
+
+\topic{Payment ceilings}
+The option to report \(A_i\) at \(B_i\) gives \(q_i(A_i)\le b_i\).
+The option to report \(D_i\) at \(E\) gives \(q_j(D_i)\le e-d_i\),
+also when \(e=2\), since then \(e-d_i\ge1\). Bounding any remaining
+probabilities by one yields
+\[
+\begin{array}{c|cccccc}
+\text{Type}&(0,0)&A_i&B_i&C&D_i&E\\ \hline
+\text{Payment at most}&0&b_i&2-b_i&T&2+e-2d_i&4-e .
+\end{array} \tag{4}
+\]
+
+\topic{Nine deterministic menus}
+At level \(m\) the pair costs \(4-m\). Two indicators \(f_i\) set the
+single-good prices \(2-f_i\). The last three columns give the parameters
+that reproduce each menu's actual payments in (4), with \(e=m\).
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{0.88\linewidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+Level \(m\)& Pair price & \((f_1,f_2)\)& \(b_i\)& \(d_i\)& \(T\)\\
+\midrule
+0 & 4 & \((0,0)\) & 0 & 0 & 0\\
+1 & 3 & \(\{0,1\}^2\) & \(f_i\) & \(f_i\) & \(\max(f_1,f_2)\)\\
+2 & 2 & \(\{0,1\}^2\) & \(f_i\) & \(1\) & \(2\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For example, at level one \(D_i\) pays one for good \(i\) if \(f_i=1\).
+Otherwise \(D_i\) pays three for the pair on a tie. At level two the pair always wins for \(D_i\), even
+when the single good ties it. At \(C\), the pair brings zero utility
+at level two and a loss at the other levels. Hence \(C\) pays two at
+level two, pays one at level one when either price falls to one,
+and otherwise exits. To protect the payment from \(C\), we must therefore
+control how often at least one discount is available.
+
+\newpage
+\parthead{6}{Mixing prices and finding strict gains}
+\topic{Choosing the levels}
+Put mass \(w\) on level two, \(v=e-2w\) on level one and \(1-e+w\)
+on level zero, where
+\[
+               w=\min\{d_1,d_2,e-b_1,e-b_2,e/2\}.
+\]
+These masses are nonnegative because \(\max(0,e-1)\le w\le e/2\).
+The mean level equals \(e\). To match \(b_i\), set \(f_i=1\) on mass
+\(s_i=\min\{b_i,d_i-w,v\}\) within level one and on mass \(b_i-s_i\)
+within level two. The latter lies in \([0,w]\) because \(b_i\le d_i\)
+and \(b_i-w\le v\). Represent each level by
+an interval of its assigned mass. A discount of prescribed mass can be
+placed at the left end of that interval. This defines a joint distribution
+on the two indicators at each level.
+
+The mean of the \(b_i\) column is exactly \(b_i\) and the mean of the \(d_i\)
+column is \(w+s_i\le d_i\).
+Since (4) is affine in \(e,b_i,d_i\), the mixture covers all the ceilings
+except possibly at \(C\). There the mean payment is twice the mass of
+level two plus the mass at level one with at least one discount.
+
+\topic{Checking the middle type}
+The choice of \(w\) makes one discount at level one either always on or
+always off, unless this level is empty. Consider which term in the minimum
+defines \(w\). Any minimizing term will do.
+
+\smallskip
+\noindent\emph{If \(w=e/2\)}, then \(v=0\) and \(C\) pays \(2w=e\) on average.
+
+\smallskip
+\noindent\emph{If \(w=e-b_i\)}, then \(d_i-w\ge b_i-w=e-2w=v\). Thus
+\(s_i=v\) and \(C\) pays \(2w+v=e\) on average.
+
+\smallskip
+\noindent\emph{If \(w=d_i\)}, then \(s_i=0\). Now \(C\)'s mean payment is
+\[
+ 2w+s_j=\min\{2d_i+b_j,\ d_i+d_j,\ e\}\ge T
+\]
+by (3). In the first two cases too, \(e\ge T\). Hence one of the nine
+menus earns at least the original weighted revenue. This proves
+sufficiency.\finish
+
+\topic{Necessity for three positive values}
+Suppose \(S\) contains \(0<a<b<c\). The rectangle
+\(\{a,c\}\times\{a,b\}\) has unequal gaps with a positive low value on
+the longer interval. Corollary 3 gives a strict witness on just the two
+crossing types \((c,a)\) and \((a,b)\). To see the role of the gaps,
+choose \(r=(b-a)/(c-a)\). Both types attach the same value to a lottery
+that allocates the second good for sure and the first with probability \(r\),
+since \(cr+a=ar+b\). Offering it at this value lets the seller
+charge \(c+a\) for the bundle to the first type. The witness in Corollary 3
+assigns the types weights \(2a\) and \(c-a\) before normalization.
+Any set with at least four nonnegative values contains such a triple.
+
+\topic{Two positive values and zero}
+Scale the set to \(\{0,1,h\}\) with \(h>1\). When \(h>2\), apply
+Corollary 3 to \(\{1,h\}\times\{0,1\}\). Its two crossing types are
+\((h,0)\) and \((1,1)\). The lottery equalizes the types' valuations
+of the option by giving the second good for sure and the first with
+probability \(1/(h-1)\). This is the familiar two-type construction of
+Haghpanah and Siegel \cite[Section 5.2]{HS}.
+
+\newpage
+\parthead{7}{When three types are necessary}
+We have covered all common sets except \(\{0,1,h\}\) for \(1<h<2\).
+Here any two types lie on a binary rectangle whose coordinates are drawn
+from this set. If a coordinate is constant, add any second value from
+the set in that coordinate. The only interval with a positive low value
+is \([1,h]\), and its gap \(h-1\) is the smallest available. Hence the
+gaps are equal or the longer interval starts at zero. By Corollary 3,
+no law on two types can require lotteries.
+
+\topic{A three-type witness}
+Set \(g=h-1\). Give types \(A=(h,0), B=(1,1), C=(1,h)\) respective
+weights \(1,g,2\). Along with free exit offer
+\[
+  (1,g)\ \text{for }h,\qquad
+  (1,1)\ \text{for }h+1-g^2 .
+\]
+Types \(A,B\) buy the lottery at zero utility. Type \(C\) gets utility
+\(g^2\) from either offer and buys the pair. The total weighted revenue is
+\[
+                  (1+g)h+2(h+1-g^2)=3h+2+g(1-g).
+\]
+In a deterministic mechanism consider only what \(B\) receives. If \(B\)
+gets nothing its payment is at most zero. If it gets only the first good,
+its payment is at most one, and \(A\) can imitate it, so \(A\) also pays
+at most one. If \(B\) gets the second good, alone or with the first,
+\(C\) can imitate it to earn at least \(h-1\) and therefore pays at most
+two. The remaining bounds follow from participation.
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Allocation to \(B\) & \multicolumn{3}{c}{Caps on \(p_A,p_B,p_C\)} & Revenue at most\\
+\midrule
+Nothing & \(h\) & \(0\) & \(1+h\) & \(3h+2\)\\
+First good only & \(1\) & \(1\) & \(1+h\) & \(3h+2\)\\
+Includes second good & \(h\) & \(2\) & \(2\) & \(3h+2\)\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Selling good one for \(h\) or the pair for \(1+h\) attains \(3h+2\).
+Type \(A\) buys the first good, \(B\) exits, and \(C\) takes the pair.
+Since \(g(1-g)>0\), this completes the proof of Theorem 1 and shows
+that the bound of three atoms is sharp.\finish
+
+For instance, take \(h=3/2\). The normalized probabilities are
+\((2/7,1/7,4/7)\). The lottery adds half a chance of the second good
+to the standalone offer at \(3/2\), bringing \(B\) into the market.
+Type \(C\) must now receive a discount of \(1/4\) on the bundle.
+The resulting expected gain is
+\[
+        \frac17\cdot\frac32-\frac47\cdot\frac14=\frac1{14}.
+\]
+
+\topic{The threshold at two}
+At \(h=2\), pricing both individual goods at two and the bundle at
+three is optimal under independent uniform sampling
+\cite[Example 3]{HN}. Sections 5 and 6 give a stronger uniform conclusion
+over laws. Some member of the same list of nine menus is optimal whatever
+the probabilities. Moving \(h\) even slightly above or below two breaks that
+guarantee, with a different minimum witness size on the two sides.
+
+\newpage
+\parthead{8}{Relation to earlier work and formal scope}
+Armstrong and Rochet \cite[Section 2]{AR} study four correlated types and
+two activities, allowing the activities to be probabilities. Our binary
+model specializes this framework to linear valuations and zero costs.
+For a low value \(a\), unit gap and rent penalty \(\zeta\),
+their one-activity maximization becomes \(\max_{q\in[0,1]}(a-\zeta)q=(a-\zeta)_+\), which has a kink.
+The direct comparison in Section 3 retains the restrictions on the
+original binary allocations and covers ties and zero masses.
+
+Pycia \cite[Chapter 3]{P} treats two buyer types with many attributes.
+Haghpanah and Siegel \cite[Section 5.2]{HS} derive the equalizing lottery
+used in Section 6. A binary rectangle can carry four distinct types.
+With equal probabilities on \((8,1)\) and \((3,3)\), row 7 earns
+\(33/5\) and row 8 earns \(6\). Adding \((3,1)\) as a third equally
+likely type reverses the ranking in Example 4. Row 8 sells a chance of
+one good to the lowest type.
+
+\topic{Formal scope}
+The independent specifications in \Lean{Challenge.lean} use finite lists
+of nonnegative weights over ordered fields in Lean 4.36.0. The winning
+rules work on the whole plane with seller-favorable ties. Competitors
+need only satisfy the constraints at positive atoms.
+\begin{center}
+\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Theorem 1 & \texttt{Support.classification}\\
+Theorem 2 & \texttt{Support.Binary.exact\_binary}\\
+Corollary 3 & \texttt{Support.Binary.universal\_binary}\\
+Example 4, normalized & \texttt{Support.Binary.fifteen\_percent}\\
+Corollary 5 & \texttt{Support.Binary.universal\_product}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Both theorems and both corollaries are comparison targets.
+Example 4 is a checked consequence. For Corollary 5 Lean encodes
+independence as \(w_Lw_E=w_Iw_J\) and compares rows directly.
+Changing units, the observation about arbitrary laws and the need for
+three atoms in Section 7 are deductions in this paper.
+
+\topic{Contributions}
+Kavish Garg commissioned the investigation, requested formal verification
+and maintains the Lean development. OpenAI Codex agents using GPT-6.3
+Astra developed the arguments, wrote the Lean proofs and manuscript,
+searched the literature and performed internal checks. Priority remains
+unconfirmed.
+
+\begingroup\footnotesize
+\renewcommand{\refname}{\sffamily\large\color{navy}References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}\raggedright
+\bibitem{AR} M.~Armstrong and J.-C.~Rochet.
+\href{https://doi.org/10.1016/S0014-2921(98)00108-1}{Multi-dimensional screening: A user's guide}.
+\emph{European Economic Review} 43 (1999), 959--979.
+\bibitem{DDT} C.~Daskalakis, A.~Deckelbaum and C.~Tzamos.
+The Complexity of Optimal Mechanism Design. \arxivref{1211.1703v2}.
+\bibitem{HS} N.~Haghpanah and R.~Siegel.
+\href{https://economics.yale.edu/sites/default/files/2025-10/twotypes-2.pdf}{Screening Two Types}.
+Working paper, May 22, 2025.
+\bibitem{HN} S.~Hart and N.~Nisan. Approximate Revenue Maximization with Multiple Items.
+\arxivref{1204.1846v3}.
+\bibitem{HR} S.~Hart and P.~J.~Reny.
+\href{https://www.ma.huji.ac.il/hart/papers/monot-m.pdf}{Maximal revenue with multiple goods: Nonmonotonicity and other observations}.
+\emph{Theoretical Economics} 10 (2015), 893--922.
+\bibitem{LLW} B.~Liu, Z.~Liu and Z.~Wang. Optimal Multi-Item Auctions with I.I.D. Values.
+\arxivref{2610.11051v2}.
+\bibitem{P} M.~Pycia.
+\href{https://dspace.mit.edu/entities/publication/ab07dd4b-2536-444a-9b32-cd88567127cf}{Essays on Economic Design and Coalition Formation}.
+PhD thesis, MIT, 2006.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,195 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "When Do Two Goods Require Lotteries?"
+  description: >-
+    One risk-neutral buyer has additive values for two goods. Which common
+    sets of nonnegative values guarantee a deterministic revenue optimum
+    for every finitely supported joint law? This holds exactly for sets
+    of at most two values and for sets {0,d,2d} with d positive. Every
+    other set admits a witness on at most three valuation pairs. With two
+    values per good, possibly different across goods, six payment vectors
+    give the deterministic optimum and two more suffice with lotteries.
+    Determinism suffices for every joint law on this rectangle exactly
+    when the gaps agree or the longer interval starts at zero. Under
+    independence, the criterion becomes equal gaps or either interval
+    starting at zero.
+  authors: ["Kavish Garg"]
+  license: "CC-BY-4.0"
+  responsible_maintainers: ["Kavish Garg"]
+classification:
+  arxiv: ["cs.GT", "econ.TH"]
+  msc2020: ["91B26", "91B03", "03B35"]
+sources:
+  - title: "When Do Two Goods Require Lotteries?"
+    type: paper
+    authors: ["Kavish Garg"]
+    location: "papers/lottery-domains/paper/main.tex in this repository"
+    relationship: formalizes
+    note: >-
+      The accompanying paper presents the common-set classification,
+      the exact binary revenue formulas and both binary criteria.
+      Priority is unconfirmed.
+  - title: "Multi-dimensional screening: A user's guide"
+    authors: ["Mark Armstrong", "Jean-Charles Rochet"]
+    id: "https://doi.org/10.1016/S0014-2921(98)00108-1"
+    location: "Section 2, pp. 960–962, including footnote 2"
+    relationship: background
+    note: >-
+      Their four-type screening framework accommodates probabilities as
+      activity levels. Our binary case uses linear valuations, zero
+      production costs and revenue as the objective. We compare binary
+      against fractional allocations in this setting.
+  - title: "Approximate Revenue Maximization with Multiple Items"
+    authors: ["Sergiu Hart", "Noam Nisan"]
+    id: "arXiv:1204.1846v3"
+    location: "Example 3 and Lemma 8"
+    relationship: adapts
+    note: >-
+      The uniform independent case on {0,1,2} has a deterministic optimum.
+      The common-set result covers all joint laws on this grid, including
+      distributions assigning probability zero to some pairs. For product
+      laws when the shorter interval starts at zero, the paper uses
+      their marginal mechanism argument. The Lean proof instead
+      compares the eight payment rows directly.
+  - title: "Maximal revenue with multiple goods: Nonmonotonicity and other observations"
+    authors: ["Sergiu Hart", "Philip J. Reny"]
+    id: "https://doi.org/10.3982/TE1517"
+    location: "Example 4 and Proposition 12"
+    relationship: background
+    note: >-
+      Their independent draws on {1,2,4} require randomization.
+      Our common-set counterexamples allow correlated draws.
+  - title: "Essays on economic design and coalition formation"
+    authors: ["Marek Pycia"]
+    id: "https://dspace.mit.edu/entities/publication/ab07dd4b-2536-444a-9b32-cd88567127cf"
+    location: "MIT PhD thesis (2006), chapter 3"
+    relationship: background
+    note: >-
+      The thesis abstract identifies earlier work on screening two
+      types. This is historical context only.
+  - title: "Screening Two Types"
+    authors: ["Nima Haghpanah", "Ron Siegel"]
+    id: "https://economics.yale.edu/sites/default/files/2025-10/twotypes-2.pdf"
+    location: "22 May 2025 draft, Section 5.2"
+    relationship: adapts
+    note: >-
+      The crossing example specializes the idea of equalizing the value of
+      a random bundle for two types of the same buyer. We use this
+      construction to exclude common sets and binary rectangles.
+  - title: "The Complexity of Optimal Mechanism Design"
+    authors: ["Constantinos Daskalakis", "Alan Deckelbaum", "Christos Tzamos"]
+    id: "arXiv:1211.1703v2"
+    location: "p. 5, the uniform independent binary example"
+    relationship: background
+    note: >-
+      Unequal binary supports requiring lotteries were known. We compare
+      both allocation classes for arbitrary dependence and absent types.
+  - title: "Optimal Multi-Item Auctions with I.I.D. Values"
+    authors: ["Boyu Liu", "Zhengyang Liu", "Zihe Wang"]
+    id: "arXiv:2610.11051v2"
+    location: "Theorem A"
+    relationship: background
+    note: >-
+      Their deterministic optimum covers independent identically distributed
+      two-point values with arbitrary numbers of goods and buyers. Our
+      correlated binary result concerns one buyer and two goods.
+related_formalizations: []
+status:
+  scope: >-
+    The four comparison targets are the common-set classification with
+    strict witnesses, the exact deterministic and unrestricted revenue
+    formulas on normalized binary rectangles, and the deterministic
+    criteria for arbitrary joint laws and product laws. The Lean model uses
+    finite nonnegative weights over a linearly ordered field. The
+    fifteen-percent example and the algebraic equivalence between zero
+    determinant and the four marginal identities are proved and replayed
+    as auxiliary results.
+    The independent reference Challenge.lean has four deliberate proof
+    holes and no proof imports it.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.3 Astra"]
+      framework: "Codex"
+      tool_setup: "Lean 4.36.0 with Std, Lean kernel replay, con-ron, Nanoda and Comparator."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Local Apple Silicon verification and remote inference"
+      prompting_notes: >-
+        Classify common value sets and test necessity on small supports.
+        Derive and formally verify the binary revenue maxima, the
+        criteria across joint and product laws and a worked example.
+  spend_usd: "not tracked"
+  notes: >-
+    Kavish Garg commissioned the mechanism-design investigation,
+    requested formal verification and maintains the Lean development.
+    Codex agents developed the arguments, wrote the manuscript and Lean
+    proofs, checked the literature and conducted internal reviews.
+fidelity:
+  divergences: >-
+    A law is a list of valuation pairs with nonnegative weights, allowing
+    repetitions and missing types. Revenue is the weighted sum of expected
+    transfers and equals expected revenue at unit mass. Feasibility means
+    that the two marginal allocation probabilities lie in the unit interval.
+    Utility is additive value minus payment. A competitor must satisfy
+    participation and incentive constraints only on positive atoms.
+    Attaining rules work on the whole plane and favor larger payments at
+    utility ties. A deterministic rule uses binary marginal allocations.
+    Each law may have a different optimizer. For weights L,I,J,E in
+    low-low, high-low, low-high, high-high order, LE = IJ expresses
+    independence at positive mass. The all-zero table satisfies that
+    identity and every weighted revenue is then zero. The paper deduces
+    that three atoms can be necessary and computes an explicit product
+    revenue gap. These are outside the four comparison targets.
+    Normalizing the larger binary
+    gap to one, relabeling the goods and interpreting the finite-law result
+    for general real probability laws are informal steps.
+review:
+  status: agent-reviewed
+  reviewers: ["Codex agents conducting internal statement review"]
+  notes: >-
+    Internal checks included kernel replay, comparison of prebuilt exports,
+    rational specializations and tests that deliberately changed the binary
+    formula and both criteria. No external human review or priority determination
+    is claimed.
+alignment:
+  namespace: Support
+  statements:
+    - source: "Theorem 1, common value sets"
+      lean: "Support.classification"
+      module: "Support"
+      status: proved
+      note: >-
+        A law on at most three valuation pairs witnesses a strict lottery
+        gain whenever the criterion fails.
+    - source: "Theorem 2, exact binary revenues"
+      lean: "Support.Binary.exact_binary"
+      module: "Support.Binary"
+      status: proved
+      note: >-
+        Maximum of six scores with deterministic allocation, maximum of
+        eight without that restriction. Both optima are attained.
+    - source: "Corollary 3, all binary laws"
+      lean: "Support.Binary.universal_binary"
+      module: "Support"
+      status: proved
+      note: >-
+        With values {a,a+1} and {c,c+t}, a and c nonnegative and 0 < t ≤ 1,
+        the criterion is a = 0 or t = 1.
+    - source: "Corollary 5, product laws"
+      lean: "Support.Binary.universal_product"
+      module: "Support"
+      status: proved
+      note: >-
+        On the same rectangle, restricting to weights satisfying LE = IJ
+        gives the criterion a = 0 or c = 0 or t = 1. The proof compares
+        rows 1 and 3 with the two lottery rows when c = 0 and uses the
+        product weights (t,at,c,ac) for necessity.
+acknowledgements: >-
+  The cited work supplies context on binary screening, deterministic sales
+  and two-type lotteries. Lean and its standard library support the proofs.

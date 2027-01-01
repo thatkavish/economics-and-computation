@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Support",
+  "theorem_names": [
+    "Support.classification",
+    "Support.Binary.exact_binary",
+    "Support.Binary.universal_binary",
+    "Support.Binary.universal_product"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
