@@ -28,38 +28,111 @@ sources:
   - title: "Stable Menus of Public Goods: A Matching Problem"
     authors: ["Sara Fish", "Yannai A. Gonczarowski", "Sergiu Hart"]
     id: "arXiv:2402.11370v2"
-    location: "https://arxiv.org/abs/2402.11370"
-    relationship: background
-    note: "Definitions 2.1–2.4 give the public goods model and the two stability conditions."
+    location: "Definitions 2.1–2.4, Proposition 1.1, Algorithm 1, Example 4.2, Lemmas A.2 and A.4"
+    relationship: adapts
+    note: >-
+      The paper supplies the model, the three-cycle at depth one and the
+      reduction that keeps goods with enough first choices. Its greedy
+      procedure already permits reopening and can cycle. Our upper
+      argument schedules committees for displaced voters and charges
+      each final complaint at its last loss.
   - title: "Stable Menus of Public Goods: AI-Enabled Progress"
     authors: ["Sara Fish"]
     id: "arXiv:2606.16989v1"
-    location: "https://arxiv.org/abs/2606.16989"
-    relationship: background
+    location: "Table 2, WithContextUpper trial 1, and Table 3, WithContextLower turn 5"
+    relationship: adapts
     note: >-
-      Earlier upper and lower bounds. The nine-good construction motivates
-      the three-copy recursion used for the stronger lower bound.
-  - title: "A few good choices"
-    authors: ["Thanh Nguyen", "Haoyu Song", "Young-San Lin"]
-    id: "arXiv:2506.22133v2"
-    location: "https://arxiv.org/abs/2506.22133v2"
+      Fish reports the earlier linear upper estimate and the limiting
+      ratio 8/3 on nine goods. The experiment records below identify
+      the pruning argument and the ballots we extend.
+  - title: "Fish experiment archive, WithContextUpper trial 1"
+    type: experiment-log
+    id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20upper%20WITH%20CONTEXT.html"
+    location: "Step 4, pruning lemma"
+    relationship: adapts
+    note: >-
+      Removing an offer with fewer than t users raises demand for any
+      entrant by at most t minus one.
+  - title: "Fish experiment archive, WithContextLower autoresearcher turn 5"
+    type: experiment-log
+    id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/data/autoresearcher/20260525_165031__auto_researcher_prompt_type_simple_model_gpt-5.5-pro_effort_none_bound_lower_context_with_max_turns_10.json"
+    location: "call_0013 and call_0014"
+    relationship: adapts
+    note: >-
+      After normalizing multiplicities, the four-entry prefixes of the
+      GPT-5.5 Pro example give our 27 depth-two ballots up to relabeling.
+      We pair short ballots independently across successive copies and
+      prove the obstruction at every depth before completing the rankings.
+  - title: "Fish experiment archive, WithContextLower single-shot trial 2"
+    type: experiment-log
+    id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20lower%20WITH%20CONTEXT2.html"
+    location: "lex_product_profile"
     relationship: background
-    note: "Committee selection and the prefix method used in the upper bound."
+    note: "Earlier experiment with full lexicographic products of cycles."
+  - title: "Fish experiment archive, WithContextLower single-shot trial 3"
+    type: experiment-log
+    id: "https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20lower%20WITH%20CONTEXT3.html"
+    location: "lex_cycle_prefs"
+    relationship: background
+    note: "Another full lexicographic construction identified during the literature review."
+  - title: "A Fine-Grained View on Stable Many-To-One Matching Problems with Lower and Upper Quotas"
+    authors: ["Niclas Boehmer", "Klaus Heeger"]
+    id: "arXiv:2009.14171v2"
+    location: "Section 2"
+    relationship: background
+    note: "The equal-threshold case corresponds to uniform lower quotas and no upper quotas."
+  - title: "A Few Good Choices"
+    authors: ["Haoyu Song", "Thành Nguyen", "Young-San Lin"]
+    id: "https://doi.org/10.1137/1.9781611978971.175"
+    location: "SODA 2026, pp. 4861–4874"
+    relationship: adapts
+    note: "Source of the committee method used through the exposition below."
   - title: "An Exposition of Five Candidates Suffice for a Majority"
     authors: ["Moses Charikar", "Prasanna Ramakrishnan", "Kangning Wang"]
     id: "arXiv:2606.14666v2"
-    location: "https://arxiv.org/abs/2606.14666v2"
+    location: "Lemma 1 and Section 3, Theorem 4 and its proof sketch"
+    relationship: adapts
+    note: >-
+      We use the fractional prefix idea and the committee recurrence.
+      Theorem 4 credits Song, Nguyen and Lin and displays a bound with
+      denominator k. Our finite argument uses 4911/1000 and denominator
+      k+1 for integer rounding.
+  - title: "Approximately Stable Committee Selection"
+    authors: ["Zhihao Jiang", "Kamesh Munagala", "Kangning Wang"]
+    id: "https://doi.org/10.1145/3357713.3384238"
     relationship: background
-    note: "Committee bound and proof ideas. The Lean development proves its own finite version."
-related_formalizations: []
+    note: "Earlier recursive committee selection identified in the exposition."
+  - title: "Six Candidates Suffice to Win a Voter Majority"
+    authors: ["Moses Charikar", "Alexandra Lassota", "Prasanna Ramakrishnan", "Adrian Vetta", "Kangning Wang"]
+    id: "https://doi.org/10.1145/3717823.3718235"
+    relationship: background
+    note: "Earlier recursive bound for ranked committees."
+  - title: "A new data structure for cumulative frequency tables"
+    authors: ["Peter M. Fenwick"]
+    id: "https://doi.org/10.1002/spe.4380240306"
+    relationship: background
+    note: "The schedule shares the binary interval pattern of a Fenwick tree."
+  - title: "Some Combinatorial Lemmas in Topology"
+    authors: ["Harold W. Kuhn"]
+    id: "https://doi.org/10.1147/rd.45.0518"
+    relationship: background
+    note: "The grid argument uses Sperner parity on a Kuhn triangulation."
+related_formalizations:
+  - id: "https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Combinatorics/Sperner/Kuhn.html"
+    relationship: independent
+    note: >-
+      Related grid parity result with a different boundary convention.
+      Our finite core proves its own cubical lemma and imports no CSLib code.
 status:
   scope: >-
     The two compared theorems are a finite sufficient condition and a
     necessary condition on rational ratios, both for integer thresholds.
     The solution also proves the underlying finite estimates and a
-    family of complete-ranking obstructions. The asymptotic interpretation,
-    any bound on runtime and the optimal universal constant are outside
-    the comparison. Only the independent Challenge has two deliberate holes.
+    family of complete-ranking obstructions. The companion analysis
+    project checks the real limits and single-committee comparison
+    separately. The finite comparison leaves runtime and the optimal
+    universal constant outside its scope. Only the independent
+    Challenge.lean has two deliberate holes in this project.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -78,12 +151,13 @@ automation:
         and formalize the finite claims and their proofs in Lean.
   spend_usd: "not tracked"
   notes: >-
-    Kavish Garg directed the research and maintains the formalization.
-    Codex agents developed
-    the repair schedule, counting argument and recursive obstruction,
-    translated the proofs into Lean, and prepared and checked the exposition.
-    The current development extends an earlier internal version of the
-    same project. No outside formalization is a project dependency.
+    Kavish Garg commissioned the mechanism-design investigation, requested
+    formal verification and maintains the Lean development. A coordinating
+    Codex agent selected the stable-menu problem and initial references.
+    Codex agents developed the mathematical arguments, extended the
+    nine-good example, wrote the Lean code and manuscript, reviewed the
+    literature and performed internal checks.
+    The finite core depends only on Lean and its standard library.
 fidelity:
   divergences: >-
     Encode each listed good with a distinct positive rank and each

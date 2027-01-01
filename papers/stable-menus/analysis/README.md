@@ -1,12 +1,12 @@
 # Stable menus over the reals
 
-[Paper](../paper/main.pdf) · [Read the five statements](RealChallenge.lean) · [Proofs](StableMenus.lean) · [Axiom checks](Check.lean)
+[Paper](../paper/main.pdf) · [Read the six statements](RealChallenge.lean) · [Proofs](StableMenus.lean) · [Axiom checks](Check.lean)
 
 The two theorems on page 1 are formalized in Lean 4.36.0. The [finite core](../lean/README.md) works with natural numbers and the Lean standard library. This project imports that core and a [pinned Mathlib revision](lakefile.toml) for the real statements and limits. It uses the same ballots, quotas and demand function throughout.
 
 ## Read the claims
 
-The reference file imports only Mathlib. Its five intentional proof holes are the specifications in [comparator.json](comparator.json). The solution does not import either reference file. All statements below are in `Walras.Menus.Analysis`.
+The reference file imports only Mathlib. Its six intentional proof holes are the specifications in [comparator.json](comparator.json). The solution does not import either reference file. All statements below are in `Walras.Menus.Analysis`.
 
 | Statement | What Lean proves |
 |---|---|
@@ -15,6 +15,9 @@ The reference file imports only Mathlib. Its five intentional proof holes are th
 | [product_bounds](StableMenus/Theorems.lean) | The infinite product converges and lies strictly between 2.766696778137641396 and 2.766696778137641397. This is unconditional. |
 | [product_barrier](StableMenus/Theorems.lean) | If a real c guarantees stability on all complete strict profiles at ratios at least c, then c is at least the product. |
 | [counterexample_below](StableMenus/Theorems.lean) | For each real c below the product, a finite complete strict profile and integer quotas have ratio at least c and admit no stable menu. |
+| [committee_comparison](StableMenus/OneCommittee.lean) | For strict, possibly incomplete rankings and $k>0$, the ratio $k+4.911g/k$ suffices by protecting popular first choices, choosing at most $k$ further goods and pruning. |
+
+The same module proves the $k+1$ denominator refinement in `one_committee` and the explicit $2\sqrt{4.911g}$ bound in `sqrt_comparison`. These results use the committee lemma and work independently of the recursive schedule. All three appear in [Check.lean](Check.lean).
 
 ## How the proof matches the paper
 

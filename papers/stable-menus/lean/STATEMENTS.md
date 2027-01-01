@@ -1,6 +1,6 @@
 # The two finite Lean statements
 
-For the real inequalities, limits and infinite product, see the [five real statements](../analysis/RealChallenge.lean) and [proof guide](../analysis/README.md).
+For the real inequalities, limits and infinite product, see the [six real statements](../analysis/RealChallenge.lean) and [proof guide](../analysis/README.md).
 
 [Challenge.lean](Challenge.lean) contains a short, independent statement of each theorem. [Comparator](comparator.json) matches them against the proofs imported by [Walras.lean](Walras.lean). The reference file has two intentional proof holes. The solution never imports it. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -42,6 +42,6 @@ Thus every rational candidate at or below 2.766696778137641396 fails. The proof 
 
 ## Provenance and review
 
-The construction builds on [Fish's nine-good example](https://arxiv.org/pdf/2606.16989#page=11) and on committee work by [Nguyen, Song and Lin](https://arxiv.org/abs/2506.22133v2) and [Charikar, Ramakrishnan and Wang](https://arxiv.org/pdf/2606.14666v2#page=6). The solution proves the committee estimate it uses within Lean. The original contributions claimed here concern the stable-menu bounds.
+The construction builds on [Fish's nine-good example](https://arxiv.org/pdf/2606.16989#page=11) and on committee work by [Song, Nguyen and Lin](https://doi.org/10.1137/1.9781611978971.175) and [Charikar, Ramakrishnan and Wang](https://arxiv.org/pdf/2606.14666v2#page=6). The solution proves the committee estimate within Lean. The [one-committee comparison](../analysis/StableMenus/OneCommittee.lean) also uses the first-choice reduction of Fish, Gonczarowski and Hart and the pruning argument in Fish's WithContextUpper trial 1. The original contributions claimed here concern the stable-menu bounds.
 
-Kavish Garg directed the research and maintains the formalization. Codex agents developed the arguments and Lean proofs, reviewed the statement translation and prepared the exposition. This is an internal review. A successful kernel comparison verifies the formal claims. Novelty and fidelity to the economic question still require mathematical judgment.
+Kavish Garg commissioned the investigation, requested formal verification and maintains the formalization. A coordinating Codex agent selected the stable-menu problem and initial references. Codex agents developed the arguments and Lean proofs, reviewed the statement translation and prepared the exposition. This is an internal review. A successful kernel comparison verifies the formal claims. Novelty and fidelity to the economic question still require mathematical judgment.

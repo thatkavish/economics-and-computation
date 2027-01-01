@@ -58,15 +58,14 @@
 \vspace{9pt}
 \begingroup\small
 \noindent\textbf{\color{sea}Abstract.}
-A planner seeks at least \(t\) users for every public good offered and
-fewer than \(u\) potential users for any single omitted good. With \(g\)
-goods and strict, possibly incomplete rankings, we prove that a threshold
-ratio \((u-1)/(t-1)\) of order \((\log g)^2\) suffices. The proof groups voters
-displaced by closures and periodically reopens a small set of goods. In the
-other direction, a recursive construction with complete rankings forces any
-universal sufficient ratio above \(2.766696778137641396\), improving the
-previous obstruction of \(8/3\). We formalize both theorems in Lean, including
-the real limits.\par
+Each public good on a menu must attract at least \(t\) users, while any
+omitted good must attract fewer than \(u\) if added alone. For \(g\) goods and
+strict, possibly incomplete rankings, selecting one committee and pruning
+underused goods gives a sufficient ratio \((u-1)/(t-1)\) of order \(\sqrt g\).
+By scheduling committees for voters displaced by closures, we reduce this
+to order \((\log g)^2\). A recursive family of complete rankings raises the
+lower bound on any universal sufficient ratio from \(8/3\) to above
+\(2.766696778137641396\). We formalize both theorems and the comparison in Lean.\par
 \endgroup
 \bigskip
 \parthead{1}{The menu selection problem}
@@ -110,13 +109,18 @@ balances the number of goods reopened against the demand that remains.
 
 \newpage
 \parthead{2}{What a closure costs}
-The general upper bound of Fish, Gonczarowski and Hart
-\cite[Theorems 1.5 and 5.4]{FGH} has ratio \(g-2\) for complete lists when \(g\ge7\).
-Fish \cite[Table 2]{Fish} reports a bound of about \(g/2+\log_2(g+1)\) for
-possibly incomplete lists. Our proof improves the dependence on \(g\) by
-allowing a closed good to return. For the lower bound we extend the
-nine-good example reported by Fish \cite[Table 3, turn 5]{Fish}. We discuss
-the relationship to that example in Section 6.
+Let \(u_g(t)\) be the smallest integer \(u\) guaranteeing a stable menu for
+every profile on \(g\) goods. Fish, Gonczarowski and Hart \cite[open question
+after Theorem 1.7]{FGH} ask how the worst-case ratio
+\((u_g(t)-1)/(t-1)\) over \(t\ge2\) grows with \(g\).
+For \(g\ge7\) they give a sufficient ratio \(g-2\) for complete lists
+\cite[Theorem 5.4]{FGH}. Fish \cite[Table 2]{Fish} reports a sufficient ratio of
+about \(g/2+\log_2(g+1)\) allowing incomplete lists.
+
+When \(u=t\), the model is also a special case of matching with closures
+\cite[Section 2]{BH}. With a common lower quota \(t\) and no upper quotas,
+voters choose their favorite open option, and \(t\) voters can block by
+opening a closed option.
 
 \topic{Demand}
 Give voter \(v\)'s listed goods distinct positive ranks \(r_v(j)\), with
@@ -130,13 +134,21 @@ would choose an absent \(j\) upon entry. If \(j\in M\), its current use is
 \(D_V(M\setminus\{j\},j)\). We call a menu \emph{viable} if each offered
 good has at least \(t\) users. Put \(T=t-1\).
 
-\topic{Why reopen goods?}
-Suppose \(t=2\). Each voter lists a different first choice followed by the
-same fallback. With all goods offered, the fallback has no users. Closing it
-first, then the first choices, leaves the empty menu. The fallback would
-now attract everyone. This example also suggests whom to consult when
-reopening services. A good chosen for the displaced voters can cover many
-individual losses at once.
+\topic{One deletion}
+If a good has at most \(T\) users, removing it can increase any one good's
+entry demand by at most \(T\). Only the displaced users can newly prefer
+an outsider. The deleted good itself would regain just its previous users
+upon reentry. This is the pruning argument in Step 4 of Fish's
+\href{https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20upper%20WITH%20CONTEXT.html}{WithContextUpper trial 1} \cite{Fish}.
+
+\topic{Reopening}
+Suppose \(t=2\) and each voter lists a different first choice followed by
+a common fallback. The fallback initially has no users. Removing it and
+then all the first choices leaves an empty menu, yet everyone would take
+the fallback. A greedy rule that reopens popular goods can cycle
+\cite[Algorithm 1 and Example 4.2]{FGH}. We choose which goods to reopen
+by grouping displaced voters and use a schedule that budgets for every
+possible stopping time.
 
 \stmt{Lemma 3 (committee)}
 Let \(C=4911/1000\). For every voter list \(A\) and integer \(k\ge0\), there
@@ -145,55 +157,109 @@ is a set \(R\subseteq G\) of size at most \(k\) such that
                  (k+1)D_A(R,j)\le C\abs{A}
                     \qquad (j\in G).                         \tag{1}
 \]
-No usage quota is imposed on \(R\). Section 5 proves the version with
-denominator \(k+1\), adapting the committee method of Nguyen, Song and
-Lin \cite{NSL} as presented by Charikar, Ramakrishnan and Wang
-\cite[Section 3, Theorem 4]{CRW}. We use the extra unit to round committee sizes down, including when the
-available number of places is zero. The displayed estimate in
-\cite[Theorem 4]{CRW} has denominator \(k\).
+The committee has no usage quota. Theorem 4 of Charikar, Ramakrishnan
+and Wang \cite{CRW} credits Song, Nguyen and Lin \cite{SNL} with a bound
+below \(4.911\abs A/k\) for \(k>0\) and \(\abs A>0\). The recursive approach
+goes back to Jiang, Munagala and Wang \cite{JMW} and Charikar et al.\ \cite{Six}.
+Section 5 adapts the recurrence of \cite[Section 3]{CRW} to obtain (1).
+The extra unit in \(k+1\) lets us round committee sizes down, even to zero.
 
-\topic{One step}
-Start with all goods offered. Stop if the menu is viable. Otherwise,
-delete one good used by at most \(T\) voters and record its users. Then
-adjoin a committee chosen for a scheduled block of consecutive deletions
-ending with this one. A step consists of the deletion and this addition.
-A voter may be recorded at several steps.
-
-For a block \(I\) of \(d\) steps let \(A_I\) be the concatenation of its records.
-Given a real allowance \(b_I>0\), apply Lemma 3 with
-\(k_I=\fl{CTd/b_I}\). The committee \(R_I\) uses at most \(k_I\) places and
+\topic{Budgeting for a block of deletions}
+For a block \(I\) of \(d\) consecutive deletions, let \(A_I\) list the users
+displaced at each deletion. Count each displacement, so a voter can appear
+more than once. Since \(\abs{A_I}\le Td\), for any real allowance \(b_I>0\)
+Lemma 3 gives a committee \(R_I\) of size at most \(k_I=\fl{CTd/b_I}\) with
 \[
-              D_{A_I}(R_I,j)\le \frac{CTd}{k_I+1}<b_I.       \tag{2}
+             D_{A_I}(R_I,j)\le \frac{CTd}{k_I+1}< b_I.      \tag{2}
 \]
-A place counts toward the budget even if its good is already open.
-The next section shows how to use these bounds when goods close again.
+Each place counts toward the budget even if its good is already open.
+
+\newpage
+\parthead{2.1}{A square-root bound from one committee}
+We first combine the earlier committee estimate with the pruning argument.
+This gives a comparison for the improvement in Theorem 1.
+
+\stmt{Proposition (one committee)}
+For every integer \(k\ge1\), a stable menu exists whenever
+\[
+                  u>T\left(k+\frac{Cg}{k}\right).
+\]
+\textbf{Proof.} Keep every good with at least \(t\) first-choice voters,
+as in \cite[Lemma A.4]{FGH}. These voters stay with their first choice.
+Let \(A\) consist of voters who prefer some good to what they receive
+from the retained set. Each has a first choice among the remaining goods,
+each of which has at most \(T\) first-choice voters. Thus \(\abs A\le gT\).
+
+If \(A\) is empty, the retained set already works. Otherwise choose a
+committee of at most \(k\) goods for \(A\) using the bound with
+denominator \(k\) in \cite[Theorem 4]{CRW}. We may append unlisted goods at
+the bottom of each ranking since every original strict objection persists.
+Add the committee to the retained set. Only voters in \(A\) can prefer
+an outsider, and each outsider would attract at most \(CgT/k\) of them.
+Delete underused goods until viable. The retained goods are safe, so at
+most \(k\) deletions occur. These add at most \(kT\) to any entry demand,
+proving the claim.\finish
+
+Taking \(k\) near \(\sqrt{Cg}\) gives a sufficient ratio of order \(\sqrt g\).
+With (1) the same proof gives \(k+Cg/(k+1)\) for \(k\ge0\). Choosing
+\(k=\fl{\sqrt{Cg}}\) puts both terms at or below \(\sqrt{Cg}\), so a
+ratio of \(2\sqrt{Cg}\) suffices.
+
+\topic{Finite comparisons}
+The table gives sufficient integer thresholds \(u\). Smaller is stronger.
+Fish's trial gives \(1+\fl{gT/2}+\fl{\log_2(g+1)}T\).
+We compare it with the proposition using denominator \(k\) and with
+the scheduled bound (3) of Section 4 at height \(n\). In each row we
+choose \(k\) and \(n\) to minimize their respective bounds.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{0.93\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+Goods \(g\) & \(t\) & Fish & \(k\) & One committee & \(n\) & Scheduled\\
+\midrule
+600 & 11 & 3,091 & 54 & \textbf{1,086} & 12 & 2,608\\
+1,000 & 2 & 510 & 70 & \textbf{141} & 13 & 295\\
+10,000 & 2 & 5,014 & 221 & \textbf{444} & 16 & 450\\
+1,048,576 & 2 & 524,309 & 2,269 & 4,539 & 23 & \textbf{863}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+One committee gives the tighter guarantee in the 600-elective example
+of \cite[Section 7]{FGH}. At \(2^{20}\) goods the scheduled threshold is
+less than a fifth as large. These are worst-case guarantees. They do
+not determine the smallest possible \(u\).
+
+\topic{The cost of pruning}
+The proposition pays for every deletion in full. To do better we give
+displaced voters new options and account for the losses that still matter
+when the procedure stops.
 
 \newpage
 \parthead{3}{A schedule that works at every stopping time}
-A block is \emph{completed} when its committee has been added. Fix a
-positive total allowance \(B\). We seek a schedule such that every prefix
-of the steps can be covered by completed blocks whose allowances sum
-to at most \(B\). The empty prefix has an empty cover.
+Start with all goods offered. Stop if the menu is viable. Otherwise
+delete one good with at most \(T\) users and record them. Finish the step
+by adding the committee in (2) for a scheduled block ending at this step.
+
+A block is complete once we add its committee. For a fixed \(B>0\), require
+that every prefix of steps has a cover by completed blocks with total
+allowance at most \(B\). The empty prefix has an empty cover.
 
 \stmt{Lemma 4 (last loss)}
 At the end of any such prefix, the current menu \(M\) satisfies
 \(D_V(M,j)\le\fl{B}\) for every \(j\).
 
 \topic{Proof}
-Fix a voter counted by \(D_V(M,j)\). Initially, the menu included \(j\).
-Consider the last state, among the initial state and the ends of steps,
-in which this voter's best available rank was at least \(r_v(j)\).
-At the next step the voter had to be a user of the deleted good.
-Otherwise that earlier choice would still be available. The deletion
-therefore recorded the voter.
+Fix a voter counted by \(D_V(M,j)\). Initially the menu contained \(j\).
+Find the last state, among the initial state and the ends of steps, in
+which the voter's best offer ranked at least as high as \(j\). The next
+deletion must have removed that offer and recorded this voter.
 
-Choose a covering block containing this deletion. At the end of that
-block the voter strictly preferred \(j\) to every available good, including
-all members of the block's committee. Charge the voter to their record
-at the chosen deletion in that block. Different voters use distinct
-records. The charge remains valid if members of that committee close
-later. Summing (2) over the cover and using integrality proves the claim.
-\finish
+Choose a covering block containing the deletion. At its end the voter
+preferred \(j\) to every offer, hence to every member of its committee.
+Charge the voter to this record. Distinct voters use distinct records,
+and later closures do not affect the comparison at the end of the block.
+Sum (2) over the cover and use integrality.\finish
 
 \topic{Recursive schedule}
 A schedule of height \(n\) has \(2^n-1\) steps. Height zero is empty.
@@ -214,8 +280,8 @@ Allowance & \(B\) & \(2B/(n+1)\) & \((n-1)B/(n+1)\)\\
 At height one the right schedule is empty. A prefix ending before the
 middle uses the left cover. A later prefix uses the middle block and
 a cover of the right prefix. Their allowances sum to at most \(B\), as
-required. The left allowance can be reused in full because the middle
-block supersedes the entire left cover.
+required. The middle block supersedes the left cover. The resulting prefix
+intervals are those of a binary indexed tree \cite{Fenwick}.
 
 \topic{Example}
 At height three the block ending at each of the seven steps is
@@ -223,9 +289,7 @@ At height three the block ending at each of the seven steps is
  \{1\},\quad [1,2],\quad \{3\},\quad [1,4],\quad
  \{5\},\quad [5,6],\quad \{7\}.
 \]
-Here intervals denote integer steps. The diagram shows three choices
-of cover as the procedure advances. Each bar ends at the step when its
-committee was added.
+Each bar shows a completed block and ends when its committee was added.
 \begin{center}
 \begingroup
 \setlength{\unitlength}{1pt}\sffamily\small
@@ -251,8 +315,7 @@ committee was added.
 \end{picture}
 \endgroup
 \end{center}
-At step four the block \([1,4]\) replaces both earlier blocks in the
-accounting. Its allowance is \(B/2\), leaving \(B/2\) for the remaining steps.
+At step four, \([1,4]\) replaces both earlier blocks and costs \(B/2\).
 
 \newpage
 \parthead{4}{Paying for the schedule}
@@ -280,9 +343,8 @@ the stopping time, proving (3).
 
 \topic{Uniform bound}
 For \(K=1+\fl{\log_2(2g)}\le8\), direct inspection of \(2g<2^K\) gives
-\(g\le2K^2\). Simply delete underused goods until viable. Each deletion
-can increase demand for a given good by at most \(T\), so \(gT\) bounds
-its final demand. For \(K\ge9\), take \(n=K+1\). As \(2(g+1)\le2^K\),
+\(g\le2K^2\). Simply delete underused goods until viable. The pruning
+argument in Section 2 bounds final demand by \(gT\). For \(K\ge9\), take \(n=K+1\). As \(2(g+1)\le2^K\),
 the width factor \(2^n/(2^n-1-g)\) is at most \(4/3\). The averages
 \(H_n/n\) decrease, and \(H_{10}/10<2929/10000\). Hence
 \[
@@ -308,15 +370,15 @@ subject to Lemma 3.\finish
 \topic{Scale}
 For \(g=2^{20}\) and \(t=2\), the simple formula in Theorem 1 gives
 \(u=1{,}265\). Taking \(n=23\) in (3) instead gives \(862<B_{23}<863\),
-so \(u=863\) suffices. These are worst-case guarantees. The earlier
-linear bounds can be better for small \(g\).
+so \(u=863\) suffices. These are worst-case guarantees. Section 2.1 compares
+them with the single-committee bound.
 
 \newpage
 \parthead{5}{Proof of the committee lemma}
 We give a finite proof of (1). Write \(N=\abs A\) and assume \(N>0\).
-The prefix method in \cite{NSL,CRW} finds targets that few voters would
-surpass by switching to any single good. We first obtain the required
-weights by a grid argument.
+We give a discrete version of the prefix method of \cite[Lemma 1]{CRW}
+and use its weights to choose targets that few voters can surpass by
+switching to any single good.
 
 \topic{Balancing prefixes}
 For a vector \(z\) of nonnegative weights on \(G=\{1,\ldots,g\}\), set
@@ -332,9 +394,9 @@ use a good \(j\) with more than \(q\) voters satisfying \(p_{vj}(z)<m\),
 if one exists. Use label 0 in the remaining case. Label 0 is absent on
 each lower face and label \(j\) is absent on \(z_j=m\).
 
-Triangulate each unit cube by increasing its coordinates successively
-by one in every possible order. The triangulations agree on common
-faces. An odd number of simplices have all labels. Indeed, count incidences
+Use the Kuhn triangulation \cite{Kuhn} of each unit cube, increasing
+the coordinates by one in every possible order. The following Sperner
+parity argument gives an odd number of fully labelled simplices. Count incidences
 with facets labelled \(0,\ldots,g-1\) modulo two. A fully labelled
 simplex contributes once, one using precisely these \(g\) labels twice,
 and all others zero times. Interior facets pair off. Only the outer face
@@ -430,12 +492,20 @@ Repeating every ballot \(h\) times multiplies both counts by \(h\).
 Compare the general completion argument in \cite[Lemma A.2]{FGH},
 which adds a good and voters.
 
-\topic{The nine-good starting point}
-At depth two the construction gives 27 four-entry lists. They are the
-four-entry prefixes of the first \(8/3\) example in Fish's released
-experiment \cite[Table 3, turn 5]{Fish}, up to relabelling. In residues
-modulo nine, each list begins \(i,i+3\) followed by \(j,j+3\) for
-\(j\in\{i+1,i+4,i+7\}\). The classes modulo three give the copies in (6).
+\topic{Origins of the construction}
+Completing depth one gives the three-cycle of \cite[Proposition 1.1]{FGH}.
+At depth two, the 27 lists are the four-entry prefixes of the GPT-5.5 Pro
+example in Fish's WithContextLower run \cite[Table 3, turn 5]{Fish}.
+After normalizing multiplicities, 18 lists lose a fifth entry and nine
+are unchanged. Up to relabeling they are \(i,i+3,j,j+3\) modulo nine,
+with \(j\in\{i+1,i+4,i+7\}\).
+
+Fish's separate single-shot
+\href{https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20lower%20WITH%20CONTEXT2.html}{trial 2} and
+\href{https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/chatgpt_website/chats_scrubbed/stable%20menus%20-%20lower%20WITH%20CONTEXT3.html}{trial 3}
+also explored full lexicographic products of cycles. Pairing short ballots
+independently across consecutive copies gives (6) and lets us iterate
+the covering argument before we complete the rankings.
 
 \newpage
 \parthead{7}{From finite examples to the lower bound}
@@ -463,10 +533,11 @@ Depth & Goods & Voters \(m_r\) & \(T_r\) & \(U_r\) & \(U_r/T_r\) \\
 \end{center}
 
 \topic{A finite witness}
-For 27 goods and 2,187 voters, the unreplicated construction fails at
-\(t=82\), \(u=224\). Its actual ratio \(223/81\) already exceeds the
-earlier limiting obstruction of \(8/3\). This example works with complete
-lists and needs no limiting argument.
+At \(g=27\) and \(t=82\), replicating the nine-good example 27 times
+and padding to 27 goods rules out \(u=216\), giving \(u_{27}(82)\ge217\).
+Depth three uses 2,187 voters and rules out \(u=224\), so
+\(u_{27}(82)\ge225\). Its failing ratio \(223/81\) exceeds \(8/3\)
+even before replication. Both profiles admit complete rankings.
 
 \topic{Proof of Theorem 2}
 If a real \(c\) suffices universally, taking arbitrarily large \(h\)
@@ -498,21 +569,14 @@ of ratios. Whether a constant suffices for every profile remains open.
 \newpage
 \linespread{1.00}\selectfont
 \parthead{8}{Formal statements and reproducibility}
-The Lean 4.36.0 development has a finite core using the standard library
-and a companion project using a pinned revision of Mathlib. The latter
-imports the finite proofs. Both parts build from the accompanying repository.
-
-\topic{Choice and demand}
-List each good once and count every ballot occurrence. For a strict
-ranking, Lean proves that the voter has a unique best acceptable offer or
-abstains. It also proves that testing an offered good against the other
-offers counts its current users, and testing an omitted good against the
-whole menu counts its users upon entry. The upper proof allows ties under
-strict-winner counting. We use only the strict-ranking case.
+The Lean 4.36.0 project uses Mathlib for real analysis and imports
+a finite core based on the standard library. Lean proves that for strict
+rankings the demand tests count voters' choices before and after entry.
+Theorem 1 also holds with ties under strict-winner counting.
 
 \topic{What is checked}
 The reference file \Lean{RealChallenge.lean} imports only Mathlib. Its
-five targets in \Lean{Walras.Menus.Analysis} have separate proofs.
+six targets in \Lean{Walras.Menus.Analysis} have separate proofs.
 
 \begin{center}
 \small
@@ -526,23 +590,24 @@ Theorem 1, asymptotic bound & \texttt{asymptotic\_threshold}\\
 Convergence and decimal bounds & \texttt{product\_bounds}\\
 Theorem 2, every real threshold & \texttt{product\_barrier}\\
 Finite failure below the product & \texttt{counterexample\_below}\\
+One committee, Section 2.1 & \texttt{committee\_comparison}\\
 \bottomrule
 \end{tabular*}
 \end{center}
-For each \(\varepsilon>0\) the asymptotic guarantee holds for all sufficiently
-large \(g\), uniformly in the electorate, rankings and quotas. The companion
-also verifies the limit in (4). The finite core retains its own two reference
-statements. Only reference files leave proofs open. The allowed axioms are
-propositional extensionality, classical choice and quotient soundness.
+The cutoff for the asymptotic guarantee depends only on \(\varepsilon>0\).
+The comparison also checks the \(k+1\) refinement and the
+bound \(2\sqrt{Cg}\). Only reference files leave proofs open. The allowed
+axioms are propositional extensionality, classical choice and quotient
+soundness.
 
 \topic{Methodology}
-Kavish Garg directed this research and maintains its Lean formalization.
-\mbox{OpenAI} Codex agents using GPT-6.3 Astra developed the proofs, extended
-the nine-good construction, wrote Lean code and performed internal
-checks. Codex agents also searched the literature, prepared this text,
-checked the correspondence between the statements and the proofs,
-and ran the verification tools. These internal reviews do not establish
-priority or constitute external peer review. We give no polynomial runtime
+Kavish Garg commissioned the mechanism-design investigation, requested
+formal verification and maintains the Lean development. A coordinating
+Codex agent selected the stable-menu problem and initial references.
+OpenAI Codex agents using GPT-6.3 Astra developed the proofs, extended
+the nine-good example, wrote the Lean code and manuscript, searched the
+literature and checked the formal statements and proofs. The review was
+internal. Priority remains unconfirmed. We give no polynomial running-time
 bound for the grid search.
 
 \medskip
@@ -550,7 +615,7 @@ bound for the grid search.
 \small
 \renewcommand{\refname}{\sffamily\large\color{navy}References}
 \begin{thebibliography}{9}
-\setlength{\itemsep}{4pt}
+\setlength{\itemsep}{2pt}
 \bibitem{FGH}
 Sara Fish, Yannai A. Gonczarowski and Sergiu Hart.
 \emph{Stable Menus of Public Goods: A Matching Problem}.
@@ -560,13 +625,34 @@ Sara Fish. \emph{Stable Menus of Public Goods: AI-Enabled Progress}.
 \arxivref{2606.16989v1}, 2026.
 \href{https://github.com/sara-fish/stable_menus_ai_enabled_progress/blob/21fca8c3b0b8455191911dfc70a6752ea1041966/data/autoresearcher/20260525_165031__auto_researcher_prompt_type_simple_model_gpt-5.5-pro_effort_none_bound_lower_context_with_max_turns_10.json}{Experiment record},
 WithContextLower, turn 5.
-\bibitem{NSL}
-Thanh Nguyen, Haoyu Song and Young-San Lin.
-\emph{A Few Good Choices}. \arxivref{2506.22133v2}, 2025.
+\bibitem{BH}
+Niclas Boehmer and Klaus Heeger.
+\emph{A Fine-Grained View on Stable Many-To-One Matching Problems with Lower and Upper Quotas}.
+\arxivref{2009.14171v2}, 2021.
+\bibitem{SNL}
+Haoyu Song, Th\`anh Nguyen and Young-San Lin.
+\href{https://doi.org/10.1137/1.9781611978971.175}{\emph{A Few Good Choices}}.
+SODA 2026, pp.\ 4861--4874.
 \bibitem{CRW}
 Moses Charikar, Prasanna Ramakrishnan and Kangning Wang.
 \emph{An Exposition of Five Candidates Suffice for a Majority}.
 \arxivref{2606.14666v2}, 2026.
+\bibitem{JMW}
+Zhihao Jiang, Kamesh Munagala and Kangning Wang.
+\href{https://doi.org/10.1145/3357713.3384238}{\emph{Approximately Stable Committee Selection}}.
+STOC 2020.
+\bibitem{Six}
+Moses Charikar, Alexandra Lassota, Prasanna Ramakrishnan, Adrian Vetta
+and Kangning Wang. \href{https://doi.org/10.1145/3717823.3718235}{\emph{Six Candidates Suffice to Win a Voter Majority}}.
+STOC 2025.
+\bibitem{Fenwick}
+Peter M. Fenwick.
+\href{https://doi.org/10.1002/spe.4380240306}{\emph{A New Data Structure for Cumulative Frequency Tables}}.
+Software: Practice and Experience, 24(3), 1994.
+\bibitem{Kuhn}
+Harold W. Kuhn.
+\href{https://doi.org/10.1147/rd.45.0518}{\emph{Some Combinatorial Lemmas in Topology}}.
+IBM Journal of Research and Development, 4(5), 1960.
 \end{thebibliography}
 \endgroup
 \end{document}

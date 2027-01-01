@@ -6,6 +6,7 @@ public import StableMenus
 #check Walras.Menus.Analysis.product_bounds
 #check Walras.Menus.Analysis.product_barrier
 #check Walras.Menus.Analysis.counterexample_below
+#check Walras.Menus.Analysis.committee_comparison
 
 -- Auxiliary.lean
 #print axioms Walras.Menus.Analysis.demand_dedup
@@ -69,6 +70,11 @@ public import StableMenus
 #print axioms Walras.Menus.Analysis.Nine.complete_strict
 #print axioms Walras.Menus.Analysis.Nine.failure
 #print axioms Walras.Menus.Analysis.Nine.all_masks
+
+-- OneCommittee.lean
+#print axioms Walras.Menus.Analysis.one_committee
+#print axioms Walras.Menus.Analysis.committee_comparison
+#print axioms Walras.Menus.Analysis.sqrt_comparison
 
 -- Product.lean
 #print axioms Walras.Menus.Analysis.mass_formula

@@ -8,7 +8,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Order
 These specifications import no part of the solution. Every proof hole
 is a comparison target. See StableMenus.lean for the proved declarations.
 Give each listed good a distinct positive score, with larger scores preferred.
-Zero means unacceptable. The upper results even allow ties under strict
+Zero means unacceptable. The two upper bounds in Theorem 1 also allow ties under strict
 winner counting. In the paper U lists the goods exactly once.
 -/
 @[expose] public section
@@ -85,6 +85,15 @@ theorem counterexample_below {c : ℝ} (hc : c < ∏' i : ℕ, factor i) :
       Lower.strict r ∧ (∀ v y, 0 < r v y) ∧ 2 ≤ t ∧ 0 < u ∧
       c ≤ ((u : ℝ) - 1) / ((t : ℝ) - 1) ∧
       ∀ [DecidableEq Y], ¬ ∃ M, Stable P U r t u M := by
+  sorry
+
+/-- One committee and pruning, using the k-denominator estimate for k > 0.
+Taking k of order √g gives the square-root comparison for strict rankings. -/
+theorem committee_comparison {G V : Type} [DecidableEq G]
+    (P : List V) (U : List G) (nd : U.Nodup) (r : V → G → ℕ)
+    (hs : Lower.strict r) (t u k : ℕ) (ht : 2 ≤ t) (hk : 0 < k)
+    (hu : ((k : ℝ) + 4911 * U.length / (1000 * (k : ℝ))) * ((t : ℝ) - 1) < u) :
+    ∃ M, Stable P U r t u M := by
   sorry
 
 end Analysis
