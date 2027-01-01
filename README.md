@@ -1,6 +1,6 @@
-# Walras papers
+# Economics and Computation
 
-Research in economics and computation, with a separate manuscript, proof project and verification instructions for each paper.
+Research papers by [Kavish Garg](https://github.com/thatkavish). Each paper has a manuscript, a Lean proof project and instructions for reproducing the results.
 
 ## Stable menus of public goods
 
