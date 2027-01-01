@@ -1,0 +1,16 @@
+{
+  "challenge_module": "RealChallenge",
+  "solution_module": "StableMenus",
+  "theorem_names": [
+    "Walras.Menus.Analysis.uniform_real",
+    "Walras.Menus.Analysis.asymptotic_threshold",
+    "Walras.Menus.Analysis.product_bounds",
+    "Walras.Menus.Analysis.product_barrier",
+    "Walras.Menus.Analysis.counterexample_below"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

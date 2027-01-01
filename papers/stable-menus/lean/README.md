@@ -2,7 +2,7 @@
 
 [Paper](../paper/main.pdf) · [Statement guide](STATEMENTS.md) · [Short reference file](Challenge.lean) · [Solution imports](Walras.lean)
 
-This is the proof development for the paper. It uses Lean 4.36.0 and Std. With elan and Python 3 on the path, run the commands from this directory.
+This is the finite core. The [companion project](../analysis/README.md) proves both headline theorems over the reals using this core. It uses Lean 4.36.0 and Std. With elan and Python 3 on the path, run the commands from this directory.
 
 ~~~sh
 lake build

@@ -47,5 +47,11 @@ jobs:
       - name: Compare the two public statements in a Linux sandbox
         working-directory: papers/stable-menus/lean
         run: sh check-linux.sh
+      - name: Fetch the pinned Mathlib modules for the real statements
+        working-directory: papers/stable-menus/analysis
+        run: sh cache.sh
+      - name: Check real statements, compare exports and replay the proofs
+        working-directory: papers/stable-menus/analysis
+        run: sh check.sh --external
       - name: Confirm the build left tracked files unchanged
         run: git diff --exit-code

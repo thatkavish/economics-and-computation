@@ -1,4 +1,6 @@
-# What the two Lean statements say
+# The two finite Lean statements
+
+For the real inequalities, limits and infinite product, see the [five real statements](../analysis/RealChallenge.lean) and [proof guide](../analysis/README.md).
 
 [Challenge.lean](Challenge.lean) contains a short, independent statement of each theorem. [Comparator](comparator.json) matches them against the proofs imported by [Walras.lean](Walras.lean). The reference file has two intentional proof holes. The solution never imports it. The only permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -18,7 +20,7 @@ $$
 
 a menu exists in which each offered good gets at least t users and each omitted good would get fewer than u. For example, with 100 goods and $t=2$, $K=8$ gives the sufficient condition $u\ge168$.
 
-The proof combines a [finite committee estimate](Walras/Menus/Rate.lean) with [a schedule for replacing lost offers](Walras/Menus/Harmonic.lean). Its [second finite bound](Walras/Menus/Log.lean) is available in the same development. Comparator targets the uniform formula above. The asymptotic interpretation and runtime analysis lie outside the comparison.
+The proof combines a [finite committee estimate](Walras/Menus/Rate.lean) with [a schedule for replacing lost offers](Walras/Menus/Harmonic.lean). Its [second finite bound](Walras/Menus/Log.lean) is available in the same development. Comparator targets the uniform formula above. The companion project checks the asymptotic guarantee. No polynomial runtime bound is claimed.
 
 The formal upper bound also allows repeated goods in U, in which case their repetitions contribute to g. It allows arbitrary natural scores, with only unique positive winners counted for service and only strict improvements counted for objections. Under tied preferences this convention can differ from assigning every tie to one winner.
 

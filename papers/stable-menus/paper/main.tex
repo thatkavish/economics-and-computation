@@ -65,8 +65,8 @@ ratio \((u-1)/(t-1)\) of order \((\log g)^2\) suffices. The proof groups voters
 displaced by closures and periodically reopens a small set of goods. In the
 other direction, a recursive construction with complete rankings forces any
 universal sufficient ratio above \(2.766696778137641396\), improving the
-previous obstruction of \(8/3\). We give explicit finite bounds and formalize
-them in Lean.\par
+previous obstruction of \(8/3\). We formalize both theorems in Lean, including
+the real limits.\par
 \endgroup
 \bigskip
 \parthead{1}{The menu selection problem}
@@ -485,59 +485,55 @@ factors alone give the strict numerical conclusion, by cross multiplication,
 For a rational \(c=a/b\) with \(a\ge0\) and \(b>0\) integers, one can dispense
 with the limit over \(h\). If \(aT_r<bU_r\), then \(aT_r\le bU_r-1\).
 Taking \(h=b\) gives a counterexample at a ratio at least \(a/b\).
-This is the finite implication used in the formal proof.\finish
+Lean verifies both the real and rational arguments.\finish
 
 \topic{Where the gap remains}
-In the upper bound the algorithm may stop after any deletion. Successive
-scales of the schedule must therefore be able to pay for every prefix.
-The obstruction grows in a different way. At depth \(r+1\) it gains a
-factor \(1+1/m_r\) over the previous ratio, and these gains have a finite
-product. Extending that recursion to larger electorates alone cannot
-rule out a constant sufficient ratio. A natural question is whether the
-same voters can be protected across several scales more economically
-than by summing separate committee bounds.
+Write \(P_*\) for the infinite product above. The ratios
+\((hU_r-1)/(hT_r)\) have supremum \(P_*\), which none attains.
+Indeed each is strictly below its partial product, and replication
+approaches that partial product at every depth. Lean also verifies
+\(P_*<2.766696778137641397\). These bounds describe the displayed family
+of ratios. Whether a constant suffices for every profile remains open.
 
 \newpage
 \linespread{1.00}\selectfont
 \parthead{8}{Formal statements and reproducibility}
-The companion Lean 4.36.0 project uses the standard library.
-To encode the paper's model in \Lean{Challenge.lean}, enumerate \(G\)
-once and count every occurrence in the voter list. The predicate \Lean{wants} compares a
-positive score with every score in the menu. The output has no duplicate
-goods, so erasing an offered good before testing it counts its users
-exactly. The formal upper bound also allows ties, counting only unique
-positive winners and strict improvements. The paper assumes strict lists.
+The Lean 4.36.0 development has a finite core using the standard library
+and a companion project using a pinned revision of Mathlib. The latter
+imports the finite proofs. Both parts build from the accompanying repository.
+
+\topic{Choice and demand}
+List each good once and count every ballot occurrence. For a strict
+ranking, Lean proves that the voter has a unique best acceptable offer or
+abstains. It also proves that testing an offered good against the other
+offers counts its current users, and testing an omitted good against the
+whole menu counts its users upon entry. The upper proof allows ties under
+strict-winner counting. We use only the strict-ranking case.
 
 \topic{What is checked}
-The independent comparison selects two declarations in the namespace
-\Lean{Walras.Menus}. The first is the finite uniform bound of Theorem 1.
-The second is the rational implication at the end of Section 7.
-The last four rows are additional results in the same project.
+The reference file \Lean{RealChallenge.lean} imports only Mathlib. Its
+five targets in \Lean{Walras.Menus.Analysis} have separate proofs.
 
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.12}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
 \toprule
-Statement & Lean declaration in \Lean{Walras.Menus}\\
+Statement & Lean declaration\\
 \midrule
-Theorem 1, finite bound & \texttt{uniform\_threshold}\\
-Theorem 2, rational bound & \texttt{Lower.numerical\_barrier}\\
-\midrule
-Height bound (3) & \texttt{sharp\_threshold}\\
-Explicit bound (4) & \texttt{log\_threshold}\\
-Complete finite counterexamples & \texttt{Lower.complete\_lower}\\
-Necessity at every depth & \texttt{Lower.necessary}\\
+Theorem 1, uniform bound & \texttt{uniform\_real}\\
+Theorem 1, asymptotic bound & \texttt{asymptotic\_threshold}\\
+Convergence and decimal bounds & \texttt{product\_bounds}\\
+Theorem 2, every real threshold & \texttt{product\_barrier}\\
+Finite failure below the product & \texttt{counterexample\_below}\\
 \bottomrule
 \end{tabular*}
 \end{center}
-The proof uses propositional extensionality, classical choice and
-quotient soundness. The two unproved declarations in the reference file
-supply the comparison targets. The solution does not import that file.
-Lean proves the residual estimate in Section 5 by integer inequalities.
-The real asymptotics, passage to an infinite product and historical
-comparisons are separate arguments. We give no polynomial running-time
-guarantee for the finite grid search.
+For each \(\varepsilon>0\) the asymptotic guarantee holds for all sufficiently
+large \(g\), uniformly in the electorate, rankings and quotas. The companion
+also verifies the limit in (4). The finite core retains its own two reference
+statements. Only reference files leave proofs open. The allowed axioms are
+propositional extensionality, classical choice and quotient soundness.
 
 \topic{Methodology}
 Kavish Garg directed this research and maintains its Lean formalization.
@@ -546,7 +542,8 @@ the nine-good construction, wrote Lean code and performed internal
 checks. Codex agents also searched the literature, prepared this text,
 checked the correspondence between the statements and the proofs,
 and ran the verification tools. These internal reviews do not establish
-priority or constitute external peer review.
+priority or constitute external peer review. We give no polynomial runtime
+bound for the grid search.
 
 \medskip
 \begingroup
